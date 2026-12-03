@@ -1,0 +1,161 @@
+# Team Hub
+
+Private workspace for the two co-founders: tasks, projects, restaurant pipeline, revenue and weekly check-ins.
+
+- **Website:** React app, hosted for free on GitHub Pages.
+- **Data + login:** Supabase (free tier). Only the two emails on the team list can log in or see data.
+- **Live updates:** when one of you changes something, the other sees it right away.
+
+Everything below is free. Follow the steps in order; it takes about 20 minutes.
+
+---
+
+## Step 1 — Create the Supabase project
+
+1. Go to <https://supabase.com>, sign up (free), click **New project**.
+2. Name it e.g. `team-hub`. Pick a strong database password and save it in your password manager.
+3. **Region:** choose **Frankfurt (eu-central-1)** — closest to your German customers and good for GDPR.
+4. Wait ~2 minutes until the project is ready.
+
+## Step 2 — Create the database tables
+
+1. In Supabase, open **SQL Editor** (left menu) → **New query**.
+2. Open the file [`supabase/schema.sql`](supabase/schema.sql) from this repo, copy **all** of it, paste it in, click **Run**.
+   You should see "Success. No rows returned".
+3. New query again. Copy [`supabase/add-team.sql`](supabase/add-team.sql), **replace the two example names and emails with your real ones** (lowercase emails), click **Run**.
+   You should see a table with your 2 rows.
+
+> Your emails are typed only into Supabase, never into this repo. That matters if the repo is public.
+
+## Step 3 — Lock down login
+
+1. **Authentication → Sign In / Providers → Email**: make sure Email is **enabled**.
+2. On the same page (or under **Authentication → Settings**), turn **OFF** "Allow new users to sign up". Save.
+   Now nobody can create an account by themselves.
+3. **Authentication → Users → Add user → Create new user**: add **your** email (tick "Auto confirm user"; you can leave the password empty or random — you'll never use it). Repeat for your partner's email.
+4. **Authentication → Emails → Templates → Magic Link**: replace the message body with the text below and save. It adds a 6-digit code, so you can log in on your phone even if the link opens in the wrong browser.
+
+   ```html
+   <h2>Log in to Team Hub</h2>
+   <p><a href="{{ .ConfirmationURL }}">Click here to log in</a></p>
+   <p>Or type this code: <strong>{{ .Token }}</strong></p>
+   ```
+
+## Step 4 — Copy your Supabase keys
+
+In Supabase go to **Project Settings → API** (sometimes called **API Keys**) and copy:
+
+- **Project URL** — looks like `https://abcdefgh.supabase.co`
+- **anon / public key** (also called **publishable key**) — a long string
+
+> Is it OK that this key ends up in the website? **Yes.** It's designed to be public. It can't read anything by itself: the database checks every request with Row Level Security and only answers for the two of you. **Never** use the `service_role` / secret key anywhere in this project.
+
+## Step 5 — Put the code on GitHub
+
+1. On <https://github.com> click **New repository**. Name it e.g. `team-hub`. Public or private both work (GitHub Pages on a private repo needs a paid plan, so **public** is the free option — that's fine, the data is protected by Supabase, not by hiding the code).
+2. In a terminal, inside this project folder:
+
+   ```bash
+   git init -b main
+   git add .
+   git commit -m "Stage 1: setup, login, database"
+   git remote add origin https://github.com/YOUR-GITHUB-USERNAME/team-hub.git
+   git push -u origin main
+   ```
+
+## Step 6 — Add the secrets to GitHub
+
+In your GitHub repo: **Settings → Secrets and variables → Actions → New repository secret**. Add two:
+
+| Name | Value |
+|---|---|
+| `VITE_SUPABASE_URL` | the Project URL from step 4 |
+| `VITE_SUPABASE_ANON_KEY` | the anon / publishable key from step 4 |
+
+## Step 7 — Turn on GitHub Pages
+
+1. In your repo: **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. Go to the **Actions** tab. If the first run failed (because the secrets or Pages weren't set yet), open it and click **Re-run all jobs**.
+4. When it's green, your site is at `https://YOUR-GITHUB-USERNAME.github.io/team-hub/`.
+
+From now on, **every push to `main` deploys automatically** in about a minute.
+
+## Step 8 — Tell Supabase your website address
+
+Supabase only sends people back to addresses you approve.
+
+**Authentication → URL Configuration**:
+
+- **Site URL:** `https://YOUR-GITHUB-USERNAME.github.io/team-hub/`
+- **Redirect URLs → Add URL:** the same address, plus `http://localhost:5173/` (for testing on your computer).
+
+## Step 9 — Test it
+
+1. Open your site, type your email, click **Send login link**.
+2. Click the link in the email (or type the 6-digit code). You should land on the dashboard.
+3. The dashboard should show both your names under the clocks and the goal "3 paying restaurants by 31 Jan 2027". The **Projects** page should show the 3 starter projects.
+4. Try logging in with a different email: it should say it can't sign in.
+
+---
+
+## Put it on your phone's home screen
+
+It then opens full-screen like a normal app.
+
+- **iPhone (Safari):** open the site → Share button → **Add to Home Screen**.
+- **Android (Chrome):** open the site → ⋮ menu → **Add to Home screen** (or **Install app**).
+
+## How to use it
+
+| Page | What it's for |
+|---|---|
+| **Dashboard** | Jakarta + Berlin clocks and the hours you're both awake, paying restaurants, MRR, open/overdue tasks, the goal bar, and what's coming up this week. |
+| **Tasks** | Kanban board. Drag cards between To do / Doing / Done (on a phone: press and hold, then drag). Tap a card to edit. Filter by person or project. |
+| **Projects** | One card per project. The progress bar = done tasks ÷ all tasks in that project. |
+| **Pipeline** | Every restaurant you talk to. Board view (drag between stages) or Table view (sort, quick stage change). Tap a restaurant for Call / Email / Map buttons. MRR = sum of the monthly price of all "Paying" restaurants. |
+| **Check-in** | Once a week each of you writes: what I did, what's next, what's blocking me. Both shown side by side. Use the arrows to look at earlier weeks. |
+
+Everything updates live: when one of you changes something, the other sees it within a second or two.
+
+## Running it on your own computer (optional)
+
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+cp .env.example .env
+```
+
+Put your Project URL and anon key into `.env` (this file is ignored by git, so it's never uploaded). Then:
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open <http://localhost:5173>.
+
+## Good to know (free tier)
+
+- **Supabase pauses free projects after 7 days with no activity.** If you both go on holiday, open the Supabase dashboard and click **Restore**. Nothing is lost.
+- **Supabase's built-in email is limited** to a few login emails per hour. For 2 people that's fine. Sessions last a long time, so you rarely need a new link.
+- Change the business name in [`src/config.ts`](src/config.ts). The "both awake" window on the dashboard assumes you're each awake 08:00–23:00 in your own time; change `AWAKE_FROM` / `AWAKE_TO` in the same file.
+
+## How the security works (short version)
+
+- Every table has **Row Level Security** on. With RLS, the database returns nothing unless a rule allows it.
+- The only rule: "the logged-in email is in the `team_members` table". Only you can edit that table, from the Supabase SQL editor.
+- Signups are switched off, so strangers can't even get an account.
+- Weekly check-ins: you can both read each other's, but each person can only write their own.
+
+## Files
+
+```
+supabase/schema.sql      all tables + security rules (run once)
+supabase/add-team.sql    adds your 2 emails to the allowlist
+src/                     the website code
+.github/workflows/       automatic deploy to GitHub Pages
+```

@@ -1,0 +1,244 @@
+-- =====================================================================
+--  TEAM HUB — database setup
+--  Run this whole file ONCE in Supabase: SQL Editor -> New query -> Run.
+--  It is safe to run again (it skips things that already exist).
+--
+--  It creates every table the app needs (for all 4 stages), turns on
+--  Row Level Security (RLS) on every table, and only lets the two people
+--  listed in "team_members" read or write anything.
+--
+--  Your two email addresses are NOT stored in this file (the repo may be
+--  public). You add them in a separate step: see supabase/add-team.sql.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 1. The allowlist: exactly who is allowed in.
+-- ---------------------------------------------------------------------
+create table if not exists public.team_members (
+  email         text primary key check (email = lower(email)),
+  display_name  text not null,
+  timezone      text not null default 'UTC',
+  created_at    timestamptz not null default now()
+);
+
+-- Helper: "is the logged-in user on the allowlist?"
+-- SECURITY DEFINER lets it read team_members even though RLS is on.
+create or replace function public.is_team_member()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.team_members
+    where email = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+-- Helper: the logged-in user's email (lowercase).
+create or replace function public.current_email()
+returns text
+language sql
+stable
+as $$
+  select lower(coalesce(auth.jwt() ->> 'email', ''));
+$$;
+
+-- Keeps "updated_at" current on every edit.
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+-- ---------------------------------------------------------------------
+-- 2. Projects
+-- ---------------------------------------------------------------------
+create table if not exists public.projects (
+  id           uuid primary key default gen_random_uuid(),
+  name         text not null,
+  status       text not null default 'active'
+               check (status in ('idea', 'active', 'paused', 'done')),
+  description  text not null default '',
+  notes        text not null default '',
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
+-- 3. Tasks
+-- ---------------------------------------------------------------------
+create table if not exists public.tasks (
+  id           uuid primary key default gen_random_uuid(),
+  title        text not null,
+  description  text not null default '',
+  assignee     text references public.team_members(email) on update cascade on delete set null,
+  project_id   uuid references public.projects(id) on delete set null,
+  due_date     date,
+  priority     text not null default 'medium' check (priority in ('low', 'medium', 'high')),
+  status       text not null default 'todo'   check (status in ('todo', 'doing', 'done')),
+  position     double precision not null default 0,  -- order inside a Kanban column
+  created_by   text default public.current_email(),
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+create index if not exists tasks_status_idx  on public.tasks (status, position);
+create index if not exists tasks_project_idx on public.tasks (project_id);
+
+-- ---------------------------------------------------------------------
+-- 4. Restaurants (sales pipeline / CRM)
+-- ---------------------------------------------------------------------
+create table if not exists public.restaurants (
+  id              uuid primary key default gen_random_uuid(),
+  name            text not null,
+  city            text not null default '',
+  contact_person  text not null default '',
+  phone           text not null default '',
+  email           text not null default '',
+  stage           text not null default 'lead'
+                  check (stage in ('lead', 'visited', 'mockup_sent', 'paying', 'lost')),
+  monthly_price   numeric(10, 2) not null default 79,
+  start_date      date,
+  next_step       text not null default '',
+  next_step_date  date,
+  notes           text not null default '',
+  position        double precision not null default 0,
+  created_by      text default public.current_email(),
+  created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now()
+);
+create index if not exists restaurants_stage_idx on public.restaurants (stage, position);
+
+-- ---------------------------------------------------------------------
+-- 5. Weekly check-ins (one per person per week)
+-- ---------------------------------------------------------------------
+create table if not exists public.checkins (
+  id            uuid primary key default gen_random_uuid(),
+  member_email  text not null default public.current_email()
+                references public.team_members(email) on update cascade on delete cascade,
+  week_start    date not null,          -- the Monday of that week
+  did           text not null default '',
+  next          text not null default '',
+  blockers      text not null default '',
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  unique (member_email, week_start)
+);
+
+-- ---------------------------------------------------------------------
+-- 6. Goals (the progress bar on the dashboard)
+-- ---------------------------------------------------------------------
+create table if not exists public.goals (
+  id            uuid primary key default gen_random_uuid(),
+  title         text not null,
+  target_count  integer not null default 3 check (target_count > 0),
+  deadline      date,
+  is_active     boolean not null default true,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
+-- updated_at triggers
+do $$
+declare t text;
+begin
+  foreach t in array array['projects', 'tasks', 'restaurants', 'checkins', 'goals'] loop
+    execute format('drop trigger if exists touch_%1$s on public.%1$s', t);
+    execute format(
+      'create trigger touch_%1$s before update on public.%1$s
+       for each row execute function public.touch_updated_at()', t);
+  end loop;
+end $$;
+
+-- =====================================================================
+--  ROW LEVEL SECURITY
+--  With RLS on, a table returns NOTHING unless a policy allows it.
+-- =====================================================================
+alter table public.team_members enable row level security;
+alter table public.projects     enable row level security;
+alter table public.tasks        enable row level security;
+alter table public.restaurants  enable row level security;
+alter table public.checkins     enable row level security;
+alter table public.goals        enable row level security;
+
+-- Logged-out visitors ("anon") get no table access at all.
+revoke all on public.team_members, public.projects, public.tasks,
+              public.restaurants, public.checkins, public.goals from anon;
+
+-- team_members: team can READ the list (to show names). Nobody can change
+-- it from the app; you edit it only in the Supabase SQL editor.
+drop policy if exists "team can read members" on public.team_members;
+create policy "team can read members" on public.team_members
+  for select to authenticated using (public.is_team_member());
+
+-- Shared tables: the two team members can do everything.
+do $$
+declare t text;
+begin
+  foreach t in array array['projects', 'tasks', 'restaurants', 'goals'] loop
+    execute format('drop policy if exists "team full access" on public.%I', t);
+    execute format(
+      'create policy "team full access" on public.%I
+       for all to authenticated
+       using (public.is_team_member())
+       with check (public.is_team_member())', t);
+  end loop;
+end $$;
+
+-- Check-ins: both can READ all; each person can only WRITE their own.
+drop policy if exists "team can read checkins" on public.checkins;
+create policy "team can read checkins" on public.checkins
+  for select to authenticated using (public.is_team_member());
+
+drop policy if exists "write own checkin" on public.checkins;
+create policy "write own checkin" on public.checkins
+  for insert to authenticated
+  with check (public.is_team_member() and member_email = public.current_email());
+
+drop policy if exists "update own checkin" on public.checkins;
+create policy "update own checkin" on public.checkins
+  for update to authenticated
+  using (public.is_team_member() and member_email = public.current_email())
+  with check (public.is_team_member() and member_email = public.current_email());
+
+drop policy if exists "delete own checkin" on public.checkins;
+create policy "delete own checkin" on public.checkins
+  for delete to authenticated
+  using (public.is_team_member() and member_email = public.current_email());
+
+-- =====================================================================
+--  REALTIME: push changes to the other person instantly.
+--  (Realtime also respects RLS, so outsiders receive nothing.)
+-- =====================================================================
+do $$
+declare t text;
+begin
+  foreach t in array array['projects', 'tasks', 'restaurants', 'checkins', 'goals', 'team_members'] loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;
+
+-- =====================================================================
+--  STARTER DATA (only inserted if the tables are empty)
+-- =====================================================================
+insert into public.projects (name, status, description)
+select * from (values
+  ('Restaurant Agency', 'active', 'Monthly digital package for restaurants in Germany: website, Google Business profile, online reservations, NFC review cards.'),
+  ('Treft test',        'active', 'Testing Treft.'),
+  ('NFC review cards',  'active', 'Google review NFC cards for restaurant tables.')
+) as v(name, status, description)
+where not exists (select 1 from public.projects);
+
+insert into public.goals (title, target_count, deadline)
+select '3 paying restaurants by 31 Jan 2027', 3, date '2027-01-31'
+where not exists (select 1 from public.goals);
