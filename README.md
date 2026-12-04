@@ -1,4 +1,4 @@
-# Team Hub
+# The Bat Cave
 
 Private workspace for the two co-founders: tasks, projects, restaurant pipeline, revenue and weekly check-ins.
 

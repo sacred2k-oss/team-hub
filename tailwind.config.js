@@ -5,6 +5,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        arabic: ['Amiri', 'serif'],
         sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
     },

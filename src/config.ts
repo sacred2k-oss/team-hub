@@ -1,5 +1,5 @@
 // Change the business name here once you've picked one.
-export const AGENCY_NAME = 'Agency HQ'
+export const AGENCY_NAME = 'The Bat Cave'
 
 // Hours each of you is normally awake, in your OWN local time (24h clock).
 // Used for the "both awake" window on the dashboard.

@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { AGENCY_NAME } from '../config'
+import { BatBadge } from '../components/BatLogo'
+import Verse from '../components/Verse'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -30,12 +32,13 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
+    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,rgba(252,211,77,0.08),transparent_60%)] px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4 h-12 w-12 rounded-2xl bg-indigo-500" />
-          <h1 className="text-2xl font-semibold">{AGENCY_NAME}</h1>
-          <p className="mt-1 text-sm text-zinc-400">Private team workspace</p>
+          <div className="mb-5"><BatBadge size="lg" /></div>
+          <h1 className="text-3xl font-semibold tracking-tight">{AGENCY_NAME}</h1>
+          <p className="mt-1 mb-6 text-xs uppercase tracking-[0.25em] text-zinc-500">Private HQ · 2 members</p>
+          <Verse />
         </div>
 
         <form onSubmit={logIn} className="card space-y-4">

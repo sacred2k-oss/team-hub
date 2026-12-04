@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth'
 import { AGENCY_NAME } from '../config'
 import { FolderIcon, HomeIcon, LogoutIcon, NoteIcon, StoreIcon, TasksIcon } from './icons'
 import PasswordModal from './PasswordModal'
+import { BatBadge } from './BatLogo'
 
 const NAV = [
   { to: '/', label: 'Dashboard', short: 'Home', Icon: HomeIcon, end: true },
@@ -29,7 +30,7 @@ export default function Layout() {
       {/* Sidebar (tablet / desktop) */}
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950 p-4 md:flex">
         <div className="mb-8 flex items-center gap-2 px-2">
-          <div className="h-7 w-7 rounded-lg bg-indigo-500" />
+          <BatBadge size="sm" />
           <span className="font-semibold">{AGENCY_NAME}</span>
         </div>
         <nav className="flex flex-1 flex-col gap-1">
@@ -67,7 +68,7 @@ export default function Layout() {
         style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
       >
         <div className="flex items-center gap-2">
-          <div className="h-6 w-6 rounded-md bg-indigo-500" />
+          <BatBadge size="sm" />
           <span className="font-semibold">{AGENCY_NAME}</span>
         </div>
         <div className="flex items-center gap-1">

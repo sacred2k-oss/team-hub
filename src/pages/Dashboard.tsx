@@ -8,6 +8,7 @@ import { cityOf, formatDay, formatDuration, formatTime, isAwake, overlapWindows,
 import { STAGES, type Goal, type TeamMember } from '../lib/types'
 import { AWAKE_FROM, AWAKE_TO } from '../config'
 import { PageHeader } from '../components/ui'
+import Verse from '../components/Verse'
 import { CalendarIcon } from '../components/icons'
 import Avatar from '../components/Avatar'
 import Modal from '../components/Modal'
@@ -58,6 +59,7 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader title={`${greeting}, ${me?.display_name.split(' ')[0] ?? ''}`} subtitle={me ? formatDay(now, me.timezone) : undefined} />
+      <div className="-mt-3 mb-5"><Verse compact /></div>
 
       <div className="space-y-4">
         <CheckinNudge
