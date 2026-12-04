@@ -1,7 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim()
+// Keep only "https://xxxx.supabase.co", even if a longer address
+// (like ".../rest/v1/") was pasted into the setting by mistake.
+const url = rawUrl ? (() => { try { return new URL(rawUrl).origin } catch { return rawUrl } })() : undefined
+const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim()
 
 /** True when the build was made without the Supabase settings. */
 export const isConfigured = Boolean(url && anonKey)
