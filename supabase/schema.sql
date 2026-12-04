@@ -170,6 +170,14 @@ alter table public.goals        enable row level security;
 revoke all on public.team_members, public.projects, public.tasks,
               public.restaurants, public.checkins, public.goals from anon;
 
+-- Logged-in users need table permissions; RLS (below) then decides which
+-- rows they get. Newer Supabase projects don't always grant these by default.
+grant usage on schema public to authenticated;
+grant select on public.team_members to authenticated;
+grant select, insert, update, delete on public.projects, public.tasks,
+  public.restaurants, public.checkins, public.goals to authenticated;
+grant execute on function public.is_team_member(), public.current_email() to authenticated;
+
 -- team_members: team can READ the list (to show names). Nobody can change
 -- it from the app; you edit it only in the Supabase SQL editor.
 drop policy if exists "team can read members" on public.team_members;
