@@ -59,7 +59,7 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader title={`${greeting}, ${me?.display_name.split(' ')[0] ?? ''}`} subtitle={me ? formatDay(now, me.timezone) : undefined} />
-      <div className="-mt-3 mb-5"><Verse compact /></div>
+      <div className="-mt-2 mb-5"><Verse compact /></div>
 
       <div className="space-y-4">
         <CheckinNudge

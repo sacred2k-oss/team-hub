@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { AGENCY_NAME } from '../config'
 import { BatBadge } from '../components/BatLogo'
 import Verse from '../components/Verse'
+import Campfire from '../components/Campfire'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -32,11 +33,11 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top,rgba(252,211,77,0.08),transparent_60%)] px-4 py-10">
+    <div className="flex min-h-screen items-center justify-center px-4 pb-40 pt-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
           <div className="mb-5"><BatBadge size="lg" /></div>
-          <h1 className="text-3xl font-semibold tracking-tight">{AGENCY_NAME}</h1>
+          <h1 className="font-display text-4xl font-semibold tracking-tight">{AGENCY_NAME}</h1>
           <p className="mt-1 mb-6 text-xs uppercase tracking-[0.25em] text-zinc-500">Private HQ · 2 members</p>
           <Verse />
         </div>
@@ -82,7 +83,8 @@ export default function Login() {
           </button>
           {error && <p className="text-sm text-red-400">{error}</p>}
         </form>
-        <p className="mt-4 text-center text-xs text-zinc-500">
+        <div className="mt-6 flex justify-center"><Campfire className="h-16 w-20" /></div>
+        <p className="mt-2 text-center text-xs text-zinc-500">
           Forgot your password? Ask your partner to reset it in Supabase.
         </p>
       </div>

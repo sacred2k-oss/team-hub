@@ -5,9 +5,10 @@ import { AGENCY_NAME } from '../config'
 import { FolderIcon, HomeIcon, LogoutIcon, NoteIcon, StoreIcon, TasksIcon } from './icons'
 import PasswordModal from './PasswordModal'
 import { BatBadge } from './BatLogo'
+import Campfire from './Campfire'
 
 const NAV = [
-  { to: '/', label: 'Dashboard', short: 'Home', Icon: HomeIcon, end: true },
+  { to: '/', label: 'Base', short: 'Base', Icon: HomeIcon, end: true },
   { to: '/tasks', label: 'Tasks', short: 'Tasks', Icon: TasksIcon },
   { to: '/projects', label: 'Projects', short: 'Projects', Icon: FolderIcon },
   { to: '/pipeline', label: 'Pipeline', short: 'Pipeline', Icon: StoreIcon },
@@ -28,10 +29,10 @@ export default function Layout() {
   return (
     <div className="min-h-screen md:flex">
       {/* Sidebar (tablet / desktop) */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-zinc-800 bg-zinc-950 p-4 md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-zinc-800/70 bg-zinc-950/55 p-4 backdrop-blur-md md:flex">
         <div className="mb-8 flex items-center gap-2 px-2">
           <BatBadge size="sm" />
-          <span className="font-semibold">{AGENCY_NAME}</span>
+          <span className="font-display text-lg font-semibold">{AGENCY_NAME}</span>
         </div>
         <nav className="flex flex-1 flex-col gap-1">
           {NAV.map(({ to, label, Icon, end }) => (
@@ -50,6 +51,10 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        <div className="mb-3 flex flex-col items-center text-center">
+          <Campfire className="h-12 w-14" />
+          <p className="mt-1 text-xs text-zinc-500">The fire's lit. Welcome back.</p>
+        </div>
         <div className="border-t border-zinc-800 pt-4">
           <div className="px-2 text-sm font-medium">{me?.display_name}</div>
           <div className="truncate px-2 text-xs text-zinc-500">{me?.email}</div>
@@ -69,7 +74,7 @@ export default function Layout() {
       >
         <div className="flex items-center gap-2">
           <BatBadge size="sm" />
-          <span className="font-semibold">{AGENCY_NAME}</span>
+          <span className="font-display text-lg font-semibold">{AGENCY_NAME}</span>
         </div>
         <div className="flex items-center gap-1">
           <button onClick={() => setPwOpen(true)} className="btn-ghost px-2 py-1.5 text-xs">
