@@ -48,3 +48,9 @@
 @keyframes glow { 0%, 100% { opacity: 0.85; transform: translateX(-50%) scale(1); } 45% { opacity: 1; transform: translateX(-50%) scale(1.05); } 70% { opacity: 0.75; transform: translateX(-50%) scale(0.97); } }
 @keyframes flame { from { transform: scale(1, 1) skewX(0deg); } to { transform: scale(0.92, 1.12) skewX(3deg); } }
 @keyframes ember { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px) translateX(4px); } }
+
+/* Page fade-in when switching pages */
+@media (prefers-reduced-motion: no-preference) {
+  .page-in { animation: page-in 0.35s ease-out both; }
+}
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

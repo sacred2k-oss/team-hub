@@ -99,3 +99,52 @@ export type Checkin = {
   created_at: string
   updated_at: string
 }
+
+export type ActivityKind =
+  | 'task_created'
+  | 'task_done'
+  | 'restaurant_created'
+  | 'stage_changed'
+  | 'checkin'
+  | 'call'
+  | 'visit'
+  | 'email'
+  | 'note'
+export type Activity = {
+  id: string
+  actor: string | null
+  kind: ActivityKind
+  title: string
+  detail: string
+  restaurant_id: string | null
+  task_id: string | null
+  created_at: string
+}
+
+/** Things you can log by hand on a restaurant. */
+export const CONTACT_KINDS: { id: ActivityKind; label: string; emoji: string }[] = [
+  { id: 'call', label: 'Call', emoji: '📞' },
+  { id: 'visit', label: 'Visit', emoji: '🚶' },
+  { id: 'email', label: 'Email', emoji: '✉️' },
+  { id: 'note', label: 'Note', emoji: '📝' },
+]
+
+export type TemplateChannel = 'email' | 'whatsapp' | 'call' | 'other'
+export type Template = {
+  id: string
+  title: string
+  channel: TemplateChannel
+  language: string
+  body: string
+  created_at: string
+  updated_at: string
+}
+export const CHANNELS: { id: TemplateChannel; label: string; emoji: string }[] = [
+  { id: 'email', label: 'Email', emoji: '✉️' },
+  { id: 'whatsapp', label: 'WhatsApp', emoji: '💬' },
+  { id: 'call', label: 'Call / in person', emoji: '🗣️' },
+  { id: 'other', label: 'Other', emoji: '📄' },
+]
+
+/** Rough chance that a restaurant in each stage ends up paying (for the forecast). */
+export const STAGE_ODDS: Record<Stage, number> = { lead: 0.1, visited: 0.25, mockup_sent: 0.5, paying: 1, lost: 0 }

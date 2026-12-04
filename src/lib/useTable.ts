@@ -11,19 +11,28 @@ type Row = { id: string }
  * Also gives insert / update / remove helpers that update the screen
  * immediately (before the server answers) so the app feels fast.
  */
-export function useTable<T extends Row>(table: string) {
+export function useTable<T extends Row>(table: string, opts: { optional?: boolean } = {}) {
   const [rows, setRows] = useState<T[]>([])
   const [loading, setLoading] = useState(true)
+  // true when the table doesn't exist yet (the upgrade SQL hasn't been run).
+  const [missing, setMissing] = useState(false)
+  const optional = !!opts.optional
   const toast = useToast()
   const rowsRef = useRef(rows)
   rowsRef.current = rows
 
   const reload = useCallback(async () => {
     const { data, error } = await supabase.from(table).select('*')
-    if (error) toast(`Couldn't load ${table}: ${error.message}`, 'error')
-    else setRows(data as T[])
+    if (error) {
+      const notThere = /does not exist|could not find the table|PGRST205|42P01/i.test(`${error.code} ${error.message}`)
+      if (optional && notThere) setMissing(true)
+      else toast(`Couldn't load ${table}: ${error.message}`, 'error')
+    } else {
+      setMissing(false)
+      setRows(data as T[])
+    }
     setLoading(false)
-  }, [table, toast])
+  }, [table, toast, optional])
 
   useEffect(() => {
     reload()
@@ -96,5 +105,5 @@ export function useTable<T extends Row>(table: string) {
     [table, toast],
   )
 
-  return { rows, loading, insert, update, remove, reload }
+  return { rows, loading, missing, insert, update, remove, reload }
 }

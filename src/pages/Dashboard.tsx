@@ -12,6 +12,11 @@ import Verse from '../components/Verse'
 import { CalendarIcon } from '../components/icons'
 import Avatar from '../components/Avatar'
 import Modal from '../components/Modal'
+import ActivityList from '../components/ActivityList'
+import { useUI } from '../lib/ui'
+import { usePresence } from '../lib/presence'
+import { streak } from '../lib/streak'
+import { STAGE_ODDS } from '../lib/types'
 
 /** Re-renders every `ms` so clocks stay current. */
 function useNow(ms = 15_000) {
@@ -32,8 +37,13 @@ function addDaysISO(days: number) {
 
 export default function Dashboard() {
   const { me, members } = useAuth()
-  const { tasks, restaurants, goals, checkins } = useData()
+  const { tasks, restaurants, goals, checkins, activity } = useData()
+  const ui = useUI()
+  const { isOnline, wave } = usePresence()
   const now = useNow()
+  const partner = members.find((m) => m.email !== me?.email)
+  const teamStreak = me ? streak(checkins.rows, members.map((m) => m.email), me.timezone) : 0
+  const recent = [...activity.rows].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 7)
 
   const hour = me ? partsIn(now, me.timezone).hour : now.getHours()
   const greeting = hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
@@ -43,6 +53,7 @@ export default function Dashboard() {
   const mrr = paying.reduce((s, r) => s + Number(r.monthly_price), 0)
   const openTasks = tasks.rows.filter((t) => t.status !== 'done')
   const overdue = openTasks.filter((t) => isOverdue(t.due_date))
+  const forecast = mrr + Math.round(restaurants.rows.reduce((s, r) => s + (r.stage === 'paying' ? 0 : Number(r.monthly_price) * STAGE_ODDS[r.stage]), 0))
   const openBy = (email: string) => openTasks.filter((t) => t.assignee === email).length
 
   // ---- Coming up (next 7 days + anything late) ----
@@ -59,7 +70,24 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader title={`${greeting}, ${me?.display_name.split(' ')[0] ?? ''}`} subtitle={me ? formatDay(now, me.timezone) : undefined} />
-      <div className="-mt-2 mb-5"><Verse compact /></div>
+      <div className="-mt-2 mb-4"><Verse compact /></div>
+
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <button className="btn-primary py-2" onClick={() => ui.openTask({ status: 'todo', assignee: me?.email })}>+ Task</button>
+        <button className="btn-ghost border border-zinc-800 py-2" onClick={() => ui.openRestaurant({ stage: 'lead' })}>+ Restaurant</button>
+        <button className="btn-ghost border border-zinc-800 py-2" onClick={ui.openPalette}>
+          Search <kbd className="hidden rounded border border-zinc-700 px-1 text-[10px] text-zinc-500 sm:inline">⌘K</kbd>
+        </button>
+        {partner && (
+          <button className="btn-ghost border border-zinc-800 py-2" onClick={() => wave(partner.email)}>
+            👋 Wave at {partner.display_name.split(' ')[0]}
+            <span className={`h-2 w-2 rounded-full ${isOnline(partner.email) ? 'bg-emerald-400' : 'bg-zinc-600'}`} />
+          </button>
+        )}
+        <span className={`chip ml-auto px-3 py-1.5 text-sm ${teamStreak ? 'bg-indigo-500/15 text-indigo-200' : 'bg-zinc-800 text-zinc-400'}`} title="Weeks in a row you both wrote the check-in">
+          🔥 {teamStreak}-week streak
+        </span>
+      </div>
 
       <div className="space-y-4">
         <CheckinNudge
@@ -74,7 +102,7 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label="Paying restaurants" value={String(paying.length)} to="/pipeline" />
-          <Stat label="MRR" value={formatEUR(mrr)} hint="monthly recurring revenue" to="/pipeline" accent="text-emerald-300" />
+          <Stat label="MRR" value={formatEUR(mrr)} hint={`forecast ${formatEUR(forecast)}`} to="/money" accent="text-emerald-300" />
           <Stat label="Overdue tasks" value={String(overdue.length)} to="/tasks" accent={overdue.length ? 'text-red-300' : undefined} />
           <Link to="/tasks" className="card block transition hover:border-zinc-700">
             <div className="text-xs text-zinc-400">Open tasks</div>
@@ -122,6 +150,16 @@ export default function Dashboard() {
             ))}
           </ListCard>
         </div>
+
+        {!activity.missing && (
+          <section className="card">
+            <div className="mb-1 flex items-center justify-between">
+              <h2 className="font-medium">🔥 Around the fire</h2>
+              <Link to="/log" className="text-xs text-zinc-400 hover:text-zinc-200">Campfire log →</Link>
+            </div>
+            {recent.length ? <ActivityList items={recent} compact /> : <p className="py-3 text-sm text-zinc-500">Quiet so far. Things you both do show up here live.</p>}
+          </section>
+        )}
       </div>
     </>
   )

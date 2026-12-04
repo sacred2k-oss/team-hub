@@ -6,6 +6,7 @@ import type { Checkin as CheckinRow, TeamMember } from '../lib/types'
 import { PageHeader, Spinner } from '../components/ui'
 import { ChevronLeft, ChevronRight } from '../components/icons'
 import Avatar from '../components/Avatar'
+import { streak } from '../lib/streak'
 
 const FIELDS = [
   { key: 'did', label: 'What I did', placeholder: 'Visited 3 restaurants in Mitte, finished the website template…' },
@@ -34,6 +35,16 @@ export default function Checkin() {
   return (
     <>
       <PageHeader title="Weekly check-in" subtitle="What you did, what's next, what's blocking you." />
+      <div className="-mt-2 mb-4 flex flex-wrap gap-2">
+        {ordered.map((m) => {
+          const n = streak(checkins.rows, [m.email], me?.timezone ?? m.timezone)
+          return (
+            <span key={m.email} className={`chip px-3 py-1.5 text-sm ${n ? 'bg-indigo-500/15 text-indigo-200' : 'bg-zinc-800 text-zinc-400'}`}>
+              <Avatar email={m.email} /> {m.display_name.split(' ')[0]}: 🔥 {n} {n === 1 ? 'week' : 'weeks'} in a row
+            </span>
+          )
+        })}
+      </div>
 
       <div className="mb-5 flex items-center justify-between gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-1.5">
         <button className="btn-ghost p-2" onClick={() => setWeek(addDays(week, -7))} aria-label="Previous week">

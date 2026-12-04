@@ -27,6 +27,12 @@ Everything below is free. Follow the steps in order; it takes about 20 minutes.
 
 > Your emails are typed only into Supabase, never into this repo. That matters if the repo is public.
 
+## Step 2b — Turn on the extra features (one time)
+
+New SQL editor query → paste all of [`supabase/upgrade-1-features.sql`](supabase/upgrade-1-features.sql) → **Run**.
+This adds the Campfire log, contact log, Pitch kit templates and the private "who's online" channel.
+(If you're setting up from scratch, `schema.sql` already includes it. Running it twice is harmless.)
+
 ## Step 3 — Lock down login
 
 You log in with **email + password**. No login emails are sent, so there are no email limits.
@@ -115,11 +121,24 @@ It then opens full-screen like a normal app.
 
 | Page | What it's for |
 |---|---|
-| **Dashboard** | Jakarta + Berlin clocks and the hours you're both awake, paying restaurants, MRR, open/overdue tasks, the goal bar, and what's coming up this week. |
+| **Base** | Jakarta + Berlin clocks and the hours you're both awake, paying restaurants, MRR, open/overdue tasks, the goal bar, and what's coming up this week. |
 | **Tasks** | Kanban board. Drag cards between To do / Doing / Done (on a phone: press and hold, then drag). Tap a card to edit. Filter by person or project. |
 | **Projects** | One card per project. The progress bar = done tasks ÷ all tasks in that project. |
 | **Pipeline** | Every restaurant you talk to. Board view (drag between stages) or Table view (sort, quick stage change). Tap a restaurant for Call / Email / Map buttons. MRR = sum of the monthly price of all "Paying" restaurants. |
+| **Agenda** | The next 14 days: tasks and restaurant follow-ups per day, plus anything late. Tick tasks off, push follow-ups +1 day / +1 week, or mark them done. |
+| **Campfire log** | Live feed of everything you both do (new tasks, finished tasks, restaurants moving stages, calls, visits, check-ins). You can also post messages to each other there. |
+| **Treasury** | MRR, ARR, forecast (pipeline weighted by stage), MRR-over-time chart, sales funnel, milestones and how fast you need to sign to hit the goal. |
+| **Pitch kit** | Your outreach messages (German + English). `{{restaurant}}`, `{{contact}}`, `{{city}}`, `{{price}}`, `{{me}}` fill in automatically. Inside a restaurant: **Pitch** → pick a template → Copy / Email / WhatsApp. |
 | **Check-in** | Once a week each of you writes: what I did, what's next, what's blocking me. Both shown side by side. Use the arrows to look at earlier weeks. |
+
+**Extras**
+
+- **⌘K / Ctrl+K** (or the search button): search every restaurant, task, project and template, and run actions. Shortcuts: `N` new task, `R` new restaurant, `/` search, `?` list of shortcuts.
+- **Who's online:** the menu shows when your partner has the app open and on which page. Tap 👋 to wave: they get a notification and a chime.
+- **Contact log:** inside each restaurant, log calls / visits / emails / notes in one tap.
+- **Celebrations:** when a restaurant becomes Paying (by either of you), confetti for both. Reaching the goal: bigger confetti.
+- **Streaks:** weeks in a row you both wrote the check-in.
+- **Campfire sound:** turn on a soft crackling fire in the menu (🔇 icon, or "More" on phones). Generated in the browser, nothing is downloaded.
 
 Everything updates live: when one of you changes something, the other sees it within a second or two.
 

@@ -53,7 +53,7 @@ function NightScene() {
 
       {/* Moon */}
       <div
-        className="absolute -right-4 top-[27%] h-12 w-12 rounded-full md:right-[3%] md:top-[14%] md:h-16 md:w-16"
+        className="absolute -right-4 top-[27%] h-12 w-12 rounded-full md:right-[1.5%] md:top-[3%] md:h-12 md:w-12"
         style={{
           background: 'radial-gradient(circle at 35% 35%, #fbf6ea 0%, #efe4cc 55%, #d9caa9 100%)',
           boxShadow: '0 0 60px 18px rgba(240, 228, 200, 0.12), 0 0 140px 60px rgba(150, 170, 220, 0.06)',

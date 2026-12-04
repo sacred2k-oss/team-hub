@@ -10,7 +10,13 @@ import Tasks from './pages/Tasks'
 import Projects from './pages/Projects'
 import Pipeline from './pages/Pipeline'
 import Checkin from './pages/Checkin'
+import Agenda from './pages/Agenda'
+import Money from './pages/Money'
+import Kit from './pages/Kit'
+import Log from './pages/Log'
 import { DataProvider } from './lib/data'
+import { PresenceProvider } from './lib/presence'
+import { UIProvider } from './lib/ui'
 
 export default function App() {
   const { status } = useAuth()
@@ -38,12 +44,26 @@ export default function App() {
 
   return (
     <Routes>
-      <Route element={<DataProvider><Layout /></DataProvider>}>
+      <Route
+        element={
+          <DataProvider>
+            <PresenceProvider>
+              <UIProvider>
+                <Layout />
+              </UIProvider>
+            </PresenceProvider>
+          </DataProvider>
+        }
+      >
         <Route index element={<Dashboard />} />
         <Route path="tasks" element={<Tasks />} />
         <Route path="projects" element={<Projects />} />
         <Route path="pipeline" element={<Pipeline />} />
         <Route path="checkin" element={<Checkin />} />
+        <Route path="agenda" element={<Agenda />} />
+        <Route path="money" element={<Money />} />
+        <Route path="kit" element={<Kit />} />
+        <Route path="log" element={<Log />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
