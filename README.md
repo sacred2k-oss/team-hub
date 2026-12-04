@@ -29,17 +29,23 @@ Everything below is free. Follow the steps in order; it takes about 20 minutes.
 
 ## Step 3 — Lock down login
 
+You log in with **email + password**. No login emails are sent, so there are no email limits.
+
 1. **Authentication → Sign In / Providers → Email**: make sure Email is **enabled**.
 2. On the same page (or under **Authentication → Settings**), turn **OFF** "Allow new users to sign up". Save.
    Now nobody can create an account by themselves.
-3. **Authentication → Users → Add user → Create new user**: add **your** email (tick "Auto confirm user"; you can leave the password empty or random — you'll never use it). Repeat for your partner's email.
-4. **Authentication → Emails → Templates → Magic Link**: replace the message body with the text below and save. It adds a 6-digit code, so you can log in on your phone even if the link opens in the wrong browser.
+3. **Authentication → Users → Add user → Create new user**: type **your** email and a **password**, tick **"Auto confirm user"**. Repeat for your partner.
+   Tell your partner their password (in person or on a call), and ask them to change it after the first login (**Change password** in the app's menu).
 
-   ```html
-   <h2>Log in to Team Hub</h2>
-   <p><a href="{{ .ConfirmationURL }}">Click here to log in</a></p>
-   <p>Or type this code: <strong>{{ .Token }}</strong></p>
-   ```
+**Already created the users without a password?** Set one in the **SQL Editor** (replace the email and password), then change it in the app after logging in:
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('a-temporary-password', extensions.gen_salt('bf'))
+where email = 'you@example.com';
+```
+
+**Forgot a password?** The other person runs the same query for your email.
 
 ## Step 4 — Copy your Supabase keys
 
@@ -92,10 +98,9 @@ Supabase only sends people back to addresses you approve.
 
 ## Step 9 — Test it
 
-1. Open your site, type your email, click **Send login link**.
-2. Click the link in the email (or type the 6-digit code). You should land on the dashboard.
-3. The dashboard should show both your names under the clocks and the goal "3 paying restaurants by 31 Jan 2027". The **Projects** page should show the 3 starter projects.
-4. Try logging in with a different email: it should say it can't sign in.
+1. Open your site, type your email and password, click **Log in**. You should land on the dashboard.
+2. The dashboard should show both your names under the clocks and the goal "3 paying restaurants by 31 Jan 2027". The **Projects** page should show the 3 starter projects.
+3. Try a wrong password: it should say "Wrong email or password".
 
 ---
 
@@ -141,14 +146,13 @@ Open <http://localhost:5173>.
 ## Good to know (free tier)
 
 - **Supabase pauses free projects after 7 days with no activity.** If you both go on holiday, open the Supabase dashboard and click **Restore**. Nothing is lost.
-- **Supabase's built-in email is limited** to a few login emails per hour. For 2 people that's fine. Sessions last a long time, so you rarely need a new link.
 - Change the business name in [`src/config.ts`](src/config.ts). The "both awake" window on the dashboard assumes you're each awake 08:00–23:00 in your own time; change `AWAKE_FROM` / `AWAKE_TO` in the same file.
 
 ## How the security works (short version)
 
 - Every table has **Row Level Security** on. With RLS, the database returns nothing unless a rule allows it.
 - The only rule: "the logged-in email is in the `team_members` table". Only you can edit that table, from the Supabase SQL editor.
-- Signups are switched off, so strangers can't even get an account.
+- Signups are switched off, so strangers can't even get an account. Even with an account, nobody sees data unless their email is on the team list.
 - Weekly check-ins: you can both read each other's, but each person can only write their own.
 
 ## Files

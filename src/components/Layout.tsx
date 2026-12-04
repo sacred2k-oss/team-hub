@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { AGENCY_NAME } from '../config'
 import { FolderIcon, HomeIcon, LogoutIcon, NoteIcon, StoreIcon, TasksIcon } from './icons'
+import PasswordModal from './PasswordModal'
 
 const NAV = [
   { to: '/', label: 'Dashboard', short: 'Home', Icon: HomeIcon, end: true },
@@ -15,6 +16,7 @@ const NAV = [
 export default function Layout() {
   const { me, signOut } = useAuth()
   const { pathname } = useLocation()
+  const [pwOpen, setPwOpen] = useState(false)
 
   // Browser tab title, e.g. "Pipeline · Agency HQ"
   useEffect(() => {
@@ -50,7 +52,10 @@ export default function Layout() {
         <div className="border-t border-zinc-800 pt-4">
           <div className="px-2 text-sm font-medium">{me?.display_name}</div>
           <div className="truncate px-2 text-xs text-zinc-500">{me?.email}</div>
-          <button onClick={signOut} className="btn-ghost mt-2 w-full justify-start px-2">
+          <button onClick={() => setPwOpen(true)} className="btn-ghost mt-2 w-full justify-start px-2 text-sm">
+            Change password
+          </button>
+          <button onClick={signOut} className="btn-ghost w-full justify-start px-2">
             <LogoutIcon /> Sign out
           </button>
         </div>
@@ -65,9 +70,14 @@ export default function Layout() {
           <div className="h-6 w-6 rounded-md bg-indigo-500" />
           <span className="font-semibold">{AGENCY_NAME}</span>
         </div>
-        <button onClick={signOut} className="btn-ghost px-2 py-1.5" aria-label="Sign out">
-          <LogoutIcon />
-        </button>
+        <div className="flex items-center gap-1">
+          <button onClick={() => setPwOpen(true)} className="btn-ghost px-2 py-1.5 text-xs">
+            Password
+          </button>
+          <button onClick={signOut} className="btn-ghost px-2 py-1.5" aria-label="Sign out">
+            <LogoutIcon />
+          </button>
+        </div>
       </header>
 
       <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8">
@@ -93,6 +103,7 @@ export default function Layout() {
           </NavLink>
         ))}
       </nav>
+      {pwOpen && <PasswordModal onClose={() => setPwOpen(false)} />}
     </div>
   )
 }
