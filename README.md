@@ -33,6 +33,11 @@ New SQL editor query → paste all of [`supabase/upgrade-1-features.sql`](supaba
 This adds the Campfire log, contact log, Pitch kit templates and the private "who's online" channel.
 (If you're setting up from scratch, `schema.sql` already includes it. Running it twice is harmless.)
 
+## Step 2c — Website Studio (one time)
+
+New SQL editor query → paste all of [`supabase/upgrade-2-website-studio.sql`](supabase/upgrade-2-website-studio.sql) → **Run**.
+This lets you save website projects. (The prompt builder and style gallery work even without it.)
+
 ## Step 3 — Lock down login
 
 You log in with **email + password**. No login emails are sent, so there are no email limits.
@@ -129,6 +134,7 @@ It then opens full-screen like a normal app.
 | **Campfire log** | Live feed of everything you both do (new tasks, finished tasks, restaurants moving stages, calls, visits, check-ins). You can also post messages to each other there. |
 | **Treasury** | MRR, ARR, forecast (pipeline weighted by stage), MRR-over-time chart, sales funnel, milestones and how fast you need to sign to hit the goal. |
 | **Pitch kit** | Your outreach messages (German + English). `{{restaurant}}`, `{{contact}}`, `{{city}}`, `{{price}}`, `{{me}}` fill in automatically. Inside a restaurant: **Pitch** → pick a template → Copy / Email / WhatsApp. |
+| **Website studio** | **Prompt builder:** fill in the blanks (restaurant, style, fonts, colors, sections, booking, language) → **Copy prompt** and paste it into Claude / Lovable / v0 to build the site. **Style gallery:** 7 example restaurant websites (fine dining, trattoria, modern, street food, Asian, café, German Gasthaus). Pick a restaurant to show it with their own name, then **Present** full-screen on your phone/tablet (arrows flip through styles). **Projects:** every site you build, with status, preview/live links and a “show in portfolio” switch. |
 | **Check-in** | Once a week each of you writes: what I did, what's next, what's blocking me. Both shown side by side. Use the arrows to look at earlier weeks. |
 
 **Extras**

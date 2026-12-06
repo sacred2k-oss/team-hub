@@ -14,6 +14,8 @@ import Agenda from './pages/Agenda'
 import Money from './pages/Money'
 import Kit from './pages/Kit'
 import Log from './pages/Log'
+import Studio from './pages/Studio'
+import StudioPreview from './pages/StudioPreview'
 import { DataProvider } from './lib/data'
 import { PresenceProvider } from './lib/presence'
 import { UIProvider } from './lib/ui'
@@ -45,6 +47,14 @@ export default function App() {
   return (
     <Routes>
       <Route
+        path="studio/preview/:style"
+        element={
+          <DataProvider>
+            <StudioPreview />
+          </DataProvider>
+        }
+      />
+      <Route
         element={
           <DataProvider>
             <PresenceProvider>
@@ -64,6 +74,7 @@ export default function App() {
         <Route path="money" element={<Money />} />
         <Route path="kit" element={<Kit />} />
         <Route path="log" element={<Log />} />
+        <Route path="studio" element={<Studio />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

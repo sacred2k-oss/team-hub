@@ -3,7 +3,7 @@ import { useTable } from './useTable'
 import { useToast } from './toast'
 import { confetti } from './confetti'
 import { chime } from './sound'
-import type { Activity, ActivityKind, Checkin, Goal, Project, Restaurant, Task, Template } from './types'
+import type { Activity, ActivityKind, Checkin, Goal, Project, Restaurant, SiteProject, Task, Template } from './types'
 
 /** Shared live data, loaded once after login and kept in sync for every page. */
 function useAppData() {
@@ -16,6 +16,7 @@ function useAppData() {
   // run yet, the app keeps working and shows a hint instead.
   const activity = useTable<Activity>('activity', { optional: true })
   const templates = useTable<Template>('templates', { optional: true })
+  const sites = useTable<SiteProject>('site_projects', { optional: true })
 
   /** Add a manual entry to the Campfire log (e.g. "Called the owner"). */
   const log = useCallback(
@@ -26,7 +27,7 @@ function useAppData() {
 
   useCelebrations(restaurants.rows, restaurants.loading, goals.rows)
 
-  return { projects, tasks, restaurants, goals, checkins, activity, templates, log }
+  return { projects, tasks, restaurants, goals, checkins, activity, templates, sites, log }
 }
 
 /** Confetti + a chime when a restaurant becomes Paying (for either of you, live). */

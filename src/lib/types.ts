@@ -148,3 +148,28 @@ export const CHANNELS: { id: TemplateChannel; label: string; emoji: string }[] =
 
 /** Rough chance that a restaurant in each stage ends up paying (for the forecast). */
 export const STAGE_ODDS: Record<Stage, number> = { lead: 0.1, visited: 0.25, mockup_sent: 0.5, paying: 1, lost: 0 }
+
+export type SiteStatus = 'brief' | 'building' | 'review' | 'live' | 'paused'
+export type SiteProject = {
+  id: string
+  restaurant_id: string | null
+  name: string
+  style: string
+  brief: Record<string, unknown>
+  prompt: string
+  status: SiteStatus
+  preview_url: string
+  live_url: string
+  in_portfolio: boolean
+  notes: string
+  created_by: string | null
+  created_at: string
+  updated_at: string
+}
+export const SITE_STATUSES: { id: SiteStatus; label: string; chip: string }[] = [
+  { id: 'brief', label: 'Brief', chip: 'bg-zinc-700/60 text-zinc-300' },
+  { id: 'building', label: 'Building', chip: 'bg-sky-500/15 text-sky-300' },
+  { id: 'review', label: 'Customer review', chip: 'bg-amber-500/15 text-amber-300' },
+  { id: 'live', label: 'Live', chip: 'bg-emerald-500/15 text-emerald-300' },
+  { id: 'paused', label: 'Paused', chip: 'bg-red-500/15 text-red-300' },
+]

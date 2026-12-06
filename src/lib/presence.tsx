@@ -27,6 +27,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/kit': 'Pitch kit',
   '/log': 'Campfire log',
   '/checkin': 'Check-in',
+  '/studio': 'Website studio',
 }
 export const pageName = (path: string) => PAGE_NAMES[path] ?? 'the cave'
 

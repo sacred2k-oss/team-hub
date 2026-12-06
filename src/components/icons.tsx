@@ -75,3 +75,6 @@ export const CopyIcon = ({ className = 'h-4 w-4' }: P) => (
 export const KeyboardIcon = ({ className = 'h-5 w-5' }: P) => (
   <svg {...base} className={className}><rect x="2" y="6" width="20" height="12" rx="2" /><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10" /></svg>
 )
+export const BrushIcon = ({ className = 'h-5 w-5' }: P) => (
+  <svg {...base} className={className}><path d="M14.5 4.5l5 5L10 19l-5 1 1-5z" /><path d="M12.5 6.5l5 5" /></svg>
+)

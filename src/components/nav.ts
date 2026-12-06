@@ -1,4 +1,4 @@
-import { AgendaIcon, CoinsIcon, FlameIcon, FolderIcon, HomeIcon, MegaphoneIcon, NoteIcon, StoreIcon, TasksIcon } from './icons'
+import { AgendaIcon, BrushIcon, CoinsIcon, FlameIcon, FolderIcon, HomeIcon, MegaphoneIcon, NoteIcon, StoreIcon, TasksIcon } from './icons'
 
 export const NAV = [
   { to: '/', label: 'Base', short: 'Base', Icon: HomeIcon, end: true, group: 'Camp' },
@@ -8,6 +8,7 @@ export const NAV = [
   { to: '/pipeline', label: 'Pipeline', short: 'Pipeline', Icon: StoreIcon, group: 'Hunt' },
   { to: '/money', label: 'Treasury', short: 'Treasury', Icon: CoinsIcon, group: 'Hunt' },
   { to: '/kit', label: 'Pitch kit', short: 'Kit', Icon: MegaphoneIcon, group: 'Hunt' },
+  { to: '/studio', label: 'Website studio', short: 'Studio', Icon: BrushIcon, group: 'Build' },
   { to: '/tasks', label: 'Tasks', short: 'Tasks', Icon: TasksIcon, group: 'Build' },
   { to: '/projects', label: 'Projects', short: 'Projects', Icon: FolderIcon, group: 'Build' },
 ] as const
