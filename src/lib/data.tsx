@@ -17,6 +17,7 @@ function useAppData() {
   const activity = useTable<Activity>('activity', { optional: true })
   const templates = useTable<Template>('templates', { optional: true })
   const sites = useTable<SiteProject>('site_projects', { optional: true })
+  const settings = useTable<{ id: string; value: Record<string, unknown>; updated_at: string }>('app_settings', { optional: true })
 
   /** Add a manual entry to the Campfire log (e.g. "Called the owner"). */
   const log = useCallback(
@@ -27,7 +28,7 @@ function useAppData() {
 
   useCelebrations(restaurants.rows, restaurants.loading, goals.rows)
 
-  return { projects, tasks, restaurants, goals, checkins, activity, templates, sites, log }
+  return { projects, tasks, restaurants, goals, checkins, activity, templates, sites, settings, log }
 }
 
 /** Confetti + a chime when a restaurant becomes Paying (for either of you, live). */

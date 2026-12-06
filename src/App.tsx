@@ -16,6 +16,8 @@ import Kit from './pages/Kit'
 import Log from './pages/Log'
 import Studio from './pages/Studio'
 import Clients from './pages/Clients'
+import Pitch from './pages/Pitch'
+import Present from './pages/Present'
 import StudioPreview from './pages/StudioPreview'
 import { DataProvider } from './lib/data'
 import { PresenceProvider } from './lib/presence'
@@ -48,6 +50,14 @@ export default function App() {
   return (
     <Routes>
       <Route
+        path="present"
+        element={
+          <DataProvider>
+            <Present />
+          </DataProvider>
+        }
+      />
+      <Route
         path="studio/preview/:style"
         element={
           <DataProvider>
@@ -77,6 +87,7 @@ export default function App() {
         <Route path="log" element={<Log />} />
         <Route path="studio" element={<Studio />} />
         <Route path="clients" element={<Clients />} />
+        <Route path="pitch" element={<Pitch />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

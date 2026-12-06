@@ -46,6 +46,7 @@ export default function Layout() {
       const el = e.target as HTMLElement
       if (e.metaKey || e.ctrlKey || e.altKey || el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return
       if (document.querySelector('[role="dialog"]')) return
+      if (e.key === 'p' || e.key === 'P') return navigate('/present')
       if (!/^[0-9]$/.test(e.key)) return
       const i = e.key === '0' ? 9 : Number(e.key) - 1
       if (NAV[i]) navigate(NAV[i].to)
@@ -89,6 +90,13 @@ export default function Layout() {
           <span className="ml-auto hidden shrink-0 bg-indigo-500 px-1.5 py-0.5 text-[10px] font-bold text-black sm:inline">⌘K &lt;GO&gt;</span>
         </button>
 
+        <Link
+          to="/present"
+          title="Start the client presentation (P)"
+          className="flex items-center gap-2 border-r border-zinc-800 px-3 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-400 hover:bg-indigo-500 hover:text-black"
+        >
+          ▶<span className="hidden sm:inline">Present</span>
+        </Link>
         <Clocks />
         <PartnerStatus />
 

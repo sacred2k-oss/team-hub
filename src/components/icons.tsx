@@ -81,3 +81,6 @@ export const BrushIcon = ({ className = 'h-5 w-5' }: P) => (
 export const UsersIcon = ({ className = 'h-5 w-5' }: P) => (
   <svg {...base} className={className}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.3 2.5 3.5 5.2" /></svg>
 )
+export const PlayIcon = ({ className = 'h-5 w-5' }: P) => (
+  <svg {...base} className={className}><rect x="3" y="4" width="18" height="13" rx="1" /><path d="M10 8.5v5l4-2.5z" /><path d="M8 21h8M12 17v4" /></svg>
+)

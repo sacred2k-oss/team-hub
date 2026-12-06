@@ -25,6 +25,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/pipeline': 'Pipeline',
   '/money': 'Revenue',
   '/clients': 'Clients',
+  '/pitch': 'Client pitch',
   '/kit': 'Pitch kit',
   '/log': 'Activity',
   '/checkin': 'Check-in',

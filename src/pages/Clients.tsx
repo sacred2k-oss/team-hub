@@ -72,6 +72,9 @@ export default function Clients() {
                   <Link to={site ? `/studio?tab=builder&project=${site.id}` : '/studio?tab=builder'} className="btn-ghost border border-zinc-800 px-3 py-1.5 text-xs">
                     🌐 {site ? 'Website project' : 'Start website brief'}
                   </Link>
+                  <Link to={`/present?r=${r.id}`} className="btn-ghost border border-zinc-800 px-3 py-1.5 text-xs">
+                    ▶ Present
+                  </Link>
                   {r.phone && (
                     <a className="btn-ghost border border-zinc-800 px-3 py-1.5 text-xs" href={`tel:${r.phone.replace(/\s/g, '')}`}>
                       📞 Call

@@ -43,6 +43,11 @@ This lets you save website projects. (The prompt builder and style gallery work 
 New SQL editor query → paste all of [`supabase/upgrade-3-client-onboarding.sql`](supabase/upgrade-3-client-onboarding.sql) → **Run**.
 This links tasks to a client and stores the client's answers.
 
+## Step 2e — Client presentation (one time)
+
+New SQL editor query → paste all of [`supabase/upgrade-4-pitch.sql`](supabase/upgrade-4-pitch.sql) → **Run**.
+This lets you save your own packages and prices for the client presentation (it works with default prices without it).
+
 ## Step 3 — Lock down login
 
 You log in with **email + password**. No login emails are sent, so there are no email limits.
@@ -141,6 +146,7 @@ It then opens full-screen like a normal app.
 | **Pitch kit** | Your outreach messages (German + English). `{{restaurant}}`, `{{contact}}`, `{{city}}`, `{{price}}`, `{{me}}` fill in automatically. Inside a restaurant: **Pitch** → pick a template → Copy / Email / WhatsApp. |
 | **Website studio** | **Prompt builder:** fill in the blanks (restaurant, style, fonts, colors, sections, booking, language) → **Copy prompt** and paste it into Claude / Lovable / v0 to build the site. **Style gallery:** 7 example restaurant websites (fine dining, trattoria, modern, street food, Asian, café, German Gasthaus). Pick a restaurant to show it with their own name, then **Present** full-screen on your phone/tablet (arrows flip through styles). **Projects:** every site you build, with status, preview/live links and a “show in portfolio” switch. |
 | **Clients** | Every paying restaurant. When a restaurant moves to **Paying**, a card pops up: **Start onboarding** asks what the client wants (website? Google profile? reservations? NFC cards? social? menu? ordering? + details like domain, logo, photos, booking tool, go-live date) and then builds a **to-do list made for that client**, with due dates spread until go-live. You can untick or edit tasks before creating them. Progress shows on the client card and inside the restaurant. |
+| **Client pitch** | A full-screen presentation for Zoom / Google Meet calls. Press **▶ PRESENT** in the top bar (or the **P** key), or **▶ Present** inside a restaurant / client to show it with their name. Slides: why online matters → what we do for them → preview of *their* website → styles → our work (projects marked ⭐) → how it works → packages & prices → next steps & contact. German or English (**L** switches). ← → to move, **F** full screen, **Esc** to leave. Edit agency name, contact, packages, prices, extras and promises on the Client pitch page. |
 | **Check-in** | Once a week each of you writes: what I did, what's next, what's blocking me. Both shown side by side. Use the arrows to look at earlier weeks. |
 
 **Extras**

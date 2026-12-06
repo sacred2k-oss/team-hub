@@ -94,8 +94,11 @@ export default function RestaurantModal({ restaurant, onClose }: { restaurant: R
     >
       <form id="restaurant-form" onSubmit={save} className="space-y-4">
         {/* Quick actions for on-the-road use */}
-        {!isNew && (form.phone || form.email || mapsUrl) && (
-          <div className="grid grid-cols-3 gap-2">
+        {!isNew && (
+          <div className="grid grid-cols-4 gap-2">
+            <a className="btn-primary" href={`#/present?r=${restaurant.id}`} onClick={onClose}>
+              ▶ Present
+            </a>
             <a className={`btn-ghost border border-zinc-800 ${form.phone ? '' : 'pointer-events-none opacity-40'}`} href={form.phone ? `tel:${form.phone.replace(/\s/g, '')}` : undefined}>
               Call
             </a>
