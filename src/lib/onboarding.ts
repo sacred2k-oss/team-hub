@@ -7,14 +7,13 @@ import type { Priority, Restaurant } from './types'
  * that is generated from their answers. Every client gets a different list.
  */
 
-export type ServiceId = 'website' | 'google' | 'reservations' | 'nfc' | 'social' | 'menu' | 'ordering'
+export type ServiceId = 'website' | 'google' | 'reservations' | 'nfc' | 'menu' | 'ordering'
 
 export const SERVICES: { id: ServiceId; label: string; emoji: string; hint: string }[] = [
   { id: 'website', label: 'Website', emoji: '🌐', hint: 'New or redesigned website' },
-  { id: 'google', label: 'Google profile', emoji: '📍', hint: 'Google Business profile: hours, photos, menu' },
+  { id: 'google', label: 'Google profile', emoji: '📍', hint: 'Google Business profile: hours, menu, links' },
   { id: 'reservations', label: 'Online reservations', emoji: '📅', hint: 'Book a table online' },
   { id: 'nfc', label: 'NFC review cards', emoji: '⭐', hint: 'Tap-to-review cards for the tables' },
-  { id: 'social', label: 'Social media', emoji: '📸', hint: 'Instagram / Facebook / TikTok' },
   { id: 'menu', label: 'Digital menu', emoji: '📖', hint: 'Menu page / QR code menu' },
   { id: 'ordering', label: 'Online ordering', emoji: '🛵', hint: 'Delivery / pickup orders' },
 ]
@@ -27,14 +26,13 @@ export type Intake = {
     oldSite: string
     style: string
     logo: 'have' | 'need' | 'none'
-    photos: 'have' | 'shoot' | 'stock'
+    photos: 'have' | 'stock'
     menuSource: 'pdf' | 'paper' | 'website' | 'none'
     languages: 'de' | 'de-en'
   }
   google: { status: 'access' | 'no-access' | 'none' }
   reservations: { tool: 'form' | 'thefork' | 'opentable' | 'quandoo' | 'phone' }
   nfc: { tables: number; logo: boolean }
-  social: { platforms: string[]; postsPerWeek: number }
   menu: { qr: boolean; languages: 'de' | 'de-en' }
   ordering: { platform: string }
   golive: string
@@ -52,7 +50,6 @@ export function defaultIntake(lead: string): Intake {
     google: { status: 'access' },
     reservations: { tool: 'form' },
     nfc: { tables: 10, logo: true },
-    social: { platforms: ['Instagram'], postsPerWeek: 2 },
     menu: { qr: true, languages: 'de-en' },
     ordering: { platform: '' },
     golive: addDays(todayISO(), 21),
@@ -101,9 +98,8 @@ export function generateTasks(i: Intake, r: Pick<Restaurant, 'name' | 'contact_p
     if (w.logo === 'have') add('Website', 0.1, 'Get logo files (SVG or large PNG)')
     else if (w.logo === 'need') add('Website', 0.2, 'Design a simple logo', 'Two or three options, matching the website style.', 'medium')
     else add('Website', 0.2, 'Make a clean text logo (wordmark)')
-    if (w.photos === 'shoot') add('Website', 0.25, 'Book and do the photo shoot', 'Signature dishes, interior, terrace, team. Golden hour or daylight. Ask them to prep 5–6 dishes.', 'high')
-    else if (w.photos === 'have') add('Website', 0.15, 'Collect their photos', 'Ask for originals (not WhatsApp-compressed). Food, interior, team, outside.')
-    else add('Website', 0.3, 'Pick stock photos that match the cuisine')
+    if (w.photos === 'stock') add('Website', 0.3, 'Pick stock photos that match the cuisine', 'Can be swapped for their own photos any time.')
+    else add('Website', 0.15, 'Collect their photos', 'Ask for originals (not WhatsApp-compressed): food, interior, outside. Their phone photos are fine.')
     if (w.menuSource === 'paper') add('Website', 0.15, 'Photograph and type up the paper menu', 'Include prices and allergens.')
     else if (w.menuSource === 'pdf') add('Website', 0.12, 'Get the menu as PDF / file')
     else if (w.menuSource === 'none') add('Website', 0.15, 'Write the menu with the client', 'Dishes, short descriptions, prices.')
@@ -123,7 +119,7 @@ export function generateTasks(i: Intake, r: Pick<Restaurant, 'name' | 'contact_p
     } else if (i.google.status === 'no-access') {
       add('Google', 0.03, `Ask ${who} to give us manager access to the Google profile`, 'Business Profile → Settings → People and access → Add. Our email as Manager.', 'high')
     }
-    add('Google', 0.45, 'Update Google profile: hours, photos, menu, website & booking links', 'Add 10+ good photos, correct categories, holiday hours.')
+    add('Google', 0.45, 'Set up Google profile: hours, holiday hours, menu, website & booking links', 'Correct categories, add their photos, check address and phone.')
   }
 
   // ---- Reservations ----
@@ -143,13 +139,6 @@ export function generateTasks(i: Intake, r: Pick<Restaurant, 'name' | 'contact_p
     add('NFC cards', 0.15, `Order ${i.nfc.tables} NFC review cards${i.nfc.logo ? ' with their logo' : ''}`, 'Delivery takes 1–2 weeks, order early.', 'high', partner ?? i.lead)
     add('NFC cards', 0.85, 'Program the NFC cards with the Google review link', 'Test each card with iPhone and Android.')
     add('NFC cards', 1, 'Deliver cards, place them on the tables, show the staff')
-  }
-
-  // ---- Social ----
-  if (has('social')) {
-    const p = i.social.platforms.length ? i.social.platforms.join(' + ') : 'social'
-    add('Social', 0.4, `Set up / clean up ${p} profile`, 'Bio, opening hours, link to website and booking, highlights (menu, location).')
-    add('Social', 0.7, `Plan the first month of posts (${i.social.postsPerWeek}/week)`, 'Mix: dishes, team, behind the scenes, offers.')
   }
 
   // ---- Menu ----

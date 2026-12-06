@@ -29,7 +29,7 @@ export default function OnboardingWizard({ restaurant, onClose }: { restaurant: 
   const agencyProject = projects.rows.find((p) => /restaurant/i.test(p.name)) ?? null
 
   const set = <K extends keyof Intake>(k: K, v: Intake[K]) => setI((x) => ({ ...x, [k]: v }))
-  const sub = <K extends 'website' | 'google' | 'reservations' | 'nfc' | 'social' | 'menu' | 'ordering'>(k: K, v: Partial<Intake[K]>) =>
+  const sub = <K extends 'website' | 'google' | 'reservations' | 'nfc' | 'menu' | 'ordering'>(k: K, v: Partial<Intake[K]>) =>
     setI((x) => ({ ...x, [k]: { ...x[k], ...v } }))
   const has = (s: ServiceId) => i.services.includes(s)
 
@@ -159,7 +159,7 @@ export default function OnboardingWizard({ restaurant, onClose }: { restaurant: 
               <Q title="Logo?" />
               <Pick value={i.website.logo} onPick={(v) => sub('website', { logo: v })} options={[['have', 'They have one'], ['need', 'Design one'], ['none', 'Just text is fine']]} />
               <Q title="Photos?" />
-              <Pick value={i.website.photos} onPick={(v) => sub('website', { photos: v })} options={[['have', 'They have good photos'], ['shoot', 'We do a photo shoot'], ['stock', 'Use stock photos']]} />
+              <Pick value={i.website.photos} onPick={(v) => sub('website', { photos: v })} options={[['have', 'They send us their photos'], ['stock', 'Use good stock photos for now']]} />
               <Q title="Where is the menu now?" />
               <Pick value={i.website.menuSource} onPick={(v) => sub('website', { menuSource: v })} options={[['pdf', 'PDF / file'], ['paper', 'Only on paper'], ['website', 'On old website'], ['none', 'Needs writing']]} />
               <Q title="Languages" />
@@ -186,22 +186,6 @@ export default function OnboardingWizard({ restaurant, onClose }: { restaurant: 
               </label>
               <Q title="Cards with their logo?" />
               <Pick value={i.nfc.logo ? 'yes' : 'no'} onPick={(v) => sub('nfc', { logo: v === 'yes' })} options={[['yes', 'Yes, with logo'], ['no', 'Plain cards']]} />
-            </Group>
-          )}
-          {has('social') && (
-            <Group title="📸 Social media">
-              <Q title="Which platforms?" />
-              <div className="flex flex-wrap gap-1.5">
-                {['Instagram', 'Facebook', 'TikTok'].map((p) => (
-                  <Chip key={p} on={i.social.platforms.includes(p)} click={() => sub('social', { platforms: i.social.platforms.includes(p) ? i.social.platforms.filter((x) => x !== p) : [...i.social.platforms, p] })}>
-                    {p}
-                  </Chip>
-                ))}
-              </div>
-              <label className="block">
-                <span className="label">Posts per week</span>
-                <input type="number" min={0} className="input w-32" value={i.social.postsPerWeek} onChange={(e) => sub('social', { postsPerWeek: Math.max(0, Number(e.target.value) || 0) })} />
-              </label>
             </Group>
           )}
           {has('menu') && (

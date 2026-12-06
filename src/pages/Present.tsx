@@ -194,12 +194,12 @@ export default function Present() {
     {
       id: 'prices',
       render: () => (
-        <Slide kicker={portfolio.length ? '07' : '06'} title={t(T.pricesTitle)}>
-          <div className="mt-8 grid grid-cols-3 gap-5">
+        <Slide compact kicker={portfolio.length ? '07' : '06'} title={t(T.pricesTitle)}>
+          <div className="mt-6 grid grid-cols-3 gap-5">
             {pitch.packages.map((p) => {
               const hl = r ? Number(r.monthly_price) === p.price : p.recommended
               return (
-                <div key={p.id} className={`relative flex flex-col border p-7 ${hl ? 'border-indigo-500 bg-indigo-500/[0.06]' : 'border-zinc-800'}`}>
+                <div key={p.id} className={`relative flex flex-col border px-6 pb-5 pt-6 ${hl ? 'border-indigo-500 bg-indigo-500/[0.06]' : 'border-zinc-800'}`}>
                   {hl && (
                     <span className="absolute -top-3 left-7 bg-indigo-500 px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-widest text-black">
                       {r && Number(r.monthly_price) === p.price ? name : t(T.recommended)}
@@ -207,13 +207,13 @@ export default function Present() {
                   )}
                   <div className="font-mono text-lg uppercase tracking-[0.2em] text-indigo-400">{p.name}</div>
                   <div className="mt-3 flex items-baseline gap-2">
-                    <span className="font-mono text-6xl font-semibold text-white">{p.price.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB')}<span className="ml-1 text-4xl">€</span></span>
+                    <span className="font-mono text-5xl font-semibold text-white">{p.price.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB')}<span className="ml-1 text-3xl">€</span></span>
                     <span className="text-lg text-zinc-500">{t(T.perMonth)}</span>
                   </div>
                   <div className="mt-1 font-mono text-sm text-zinc-500">
                     {t(T.setupFee)}: {p.setup ? formatEUR(p.setup) : t(T.free)}
                   </div>
-                  <ul className="mt-6 space-y-2.5 text-lg text-zinc-300">
+                  <ul className="mt-4 space-y-1.5 text-[15px] leading-snug text-zinc-300">
                     {p.features[lang].filter(Boolean).map((f) => (
                       <li key={f} className="flex gap-3">
                         <span className="text-indigo-500">✓</span>
@@ -225,7 +225,7 @@ export default function Present() {
               )
             })}
           </div>
-          <div className="mt-6 flex items-start justify-between gap-8 font-mono text-sm">
+          <div className="mt-4 flex items-start justify-between gap-8 font-mono text-sm">
             {pitch.extras.length > 0 && (
               <div className="flex flex-wrap gap-x-6 gap-y-1 text-zinc-400">
                 <span className="uppercase tracking-widest text-zinc-600">{t(T.extrasTitle)}:</span>
@@ -390,11 +390,11 @@ export default function Present() {
   )
 }
 
-function Slide({ kicker, title, children }: { kicker: string; title: string; children: ReactNode }) {
+function Slide({ kicker, title, children, compact = false }: { kicker: string; title: string; children: ReactNode; compact?: boolean }) {
   return (
-    <div className="h-full px-20 pb-16 pt-16">
+    <div className={`h-full px-20 pb-16 ${compact ? 'pt-12' : 'pt-16'}`}>
       <Kicker>{kicker}</Kicker>
-      <h2 className="text-6xl font-semibold leading-tight tracking-tight text-white">{title}</h2>
+      <h2 className={`${compact ? 'text-5xl' : 'text-6xl'} font-semibold leading-tight tracking-tight text-white`}>{title}</h2>
       {children}
     </div>
   )

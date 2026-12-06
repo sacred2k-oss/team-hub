@@ -113,7 +113,7 @@ export function fromRestaurant(b: Brief, r: Restaurant): Brief {
   return {
     ...base,
     languages: w?.languages ?? base.languages,
-    photos: w?.photos === 'have' || w?.photos === 'shoot' ? 'client' : base.photos,
+    photos: w?.photos === 'have' ? 'client' : w?.photos === 'stock' ? 'placeholders' : base.photos,
     restaurantId: r.id,
     name: r.name,
     city: r.city,
