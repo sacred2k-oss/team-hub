@@ -3,7 +3,6 @@ import { supabase } from '../lib/supabase'
 import { AGENCY_NAME } from '../config'
 import { BatBadge } from '../components/BatLogo'
 import Verse from '../components/Verse'
-import Campfire from '../components/Campfire'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -33,16 +32,19 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 pb-40 pt-10">
+    <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-5"><BatBadge size="lg" /></div>
-          <h1 className="font-display text-4xl font-semibold tracking-tight">{AGENCY_NAME}</h1>
-          <p className="mt-1 mb-6 text-xs uppercase tracking-[0.25em] text-zinc-500">Private HQ · 2 members</p>
+        <div className="mb-px flex items-center justify-between bg-indigo-500 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-black">
+          <span className="flex items-center gap-2">
+            <BatBadge size="sm" plain /> {AGENCY_NAME}
+          </span>
+          <span>Secure login</span>
+        </div>
+        <div className="mb-4 border border-t-0 border-zinc-800 bg-zinc-950 px-4 py-5 text-center">
           <Verse />
         </div>
 
-        <form onSubmit={logIn} className="card space-y-4">
+        <form onSubmit={logIn} className="card space-y-4 border-zinc-800">
           <div>
             <label className="label" htmlFor="email">Email</label>
             <input
@@ -79,11 +81,10 @@ export default function Login() {
             />
           </div>
           <button className="btn-primary w-full" disabled={busy}>
-            {busy ? 'Logging in…' : 'Log in'}
+            {busy ? 'Logging in…' : 'Log in <GO>'}
           </button>
           {error && <p className="text-sm text-red-400">{error}</p>}
         </form>
-        <div className="mt-6 flex justify-center"><Campfire className="h-16 w-20" /></div>
         <p className="mt-2 text-center text-xs text-zinc-500">
           Forgot your password? Ask your partner to reset it in Supabase.
         </p>

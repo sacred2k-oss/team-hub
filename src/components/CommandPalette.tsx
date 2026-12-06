@@ -52,8 +52,8 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         id: 'a-fire',
         group: 'Actions',
-        label: prefs.ambient ? 'Put out the campfire sound' : 'Light the campfire sound',
-        icon: '🔥',
+        label: prefs.ambient ? 'Ambient sound off' : 'Ambient sound on',
+        icon: '♪',
         run: () => {
           setPref('ambient', !prefs.ambient)
           setAmbient(!prefs.ambient)

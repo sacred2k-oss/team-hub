@@ -3,43 +3,56 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   darkMode: 'class',
   theme: {
+    // Terminal look: sharp corners everywhere (round things like avatars stay round).
+    borderRadius: {
+      none: '0px',
+      sm: '1px',
+      DEFAULT: '2px',
+      md: '2px',
+      lg: '2px',
+      xl: '2px',
+      '2xl': '3px',
+      '3xl': '4px',
+      full: '9999px',
+    },
     extend: {
-      // Cozy night-camp theme. The whole app uses "zinc" and "indigo" class
-      // names, so redefining them here re-colors every page at once:
-      //   zinc   -> warm night tones (wood, ash, smoke, cream text)
-      //   indigo -> campfire ember orange
+      // The whole app uses "zinc" and "indigo" class names, so redefining them
+      // here re-colors every page at once:
+      //   zinc   -> neutral blacks and greys
+      //   indigo -> terminal amber
       colors: {
         zinc: {
-          50: '#f8f3ea',
-          100: '#f1e8d8',
-          200: '#e0d3bd',
-          300: '#c8b89e',
-          400: '#a3947c',
-          500: '#7a6e5d',
-          600: '#574e43',
-          700: '#3b352e',
-          800: '#29241f',
-          900: '#1b1814',
-          950: '#100e0c',
+          50: '#fafafa',
+          100: '#ececec',
+          200: '#d2d2d2',
+          300: '#b4b4b4',
+          400: '#8a8a8a',
+          500: '#686868',
+          600: '#4a4a4a',
+          700: '#333333',
+          800: '#222222',
+          900: '#111111',
+          950: '#060606',
         },
         indigo: {
-          50: '#fff6ec',
-          100: '#ffe9d1',
-          200: '#fed0a2',
-          300: '#fdb26b',
-          400: '#f9953f',
-          500: '#ee7a24',
-          600: '#cf611a',
-          700: '#a84b17',
-          800: '#853c18',
-          900: '#6b3217',
-          950: '#3a170a',
+          50: '#fff7e6',
+          100: '#ffecc2',
+          200: '#ffd98a',
+          300: '#ffc24d',
+          400: '#ffad1f',
+          500: '#ff9900',
+          600: '#e07f00',
+          700: '#b36300',
+          800: '#804600',
+          900: '#4d2a00',
+          950: '#2b1700',
         },
       },
       fontFamily: {
         arabic: ['Amiri', 'serif'],
-        display: ['Fraunces', 'Georgia', 'serif'],
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        display: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
     },
   },

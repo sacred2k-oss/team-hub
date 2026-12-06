@@ -85,7 +85,7 @@ export default function Dashboard() {
           </button>
         )}
         <span className={`chip ml-auto px-3 py-1.5 text-sm ${teamStreak ? 'bg-indigo-500/15 text-indigo-200' : 'bg-zinc-800 text-zinc-400'}`} title="Weeks in a row you both wrote the check-in">
-          🔥 {teamStreak}-week streak
+          Check-in streak: {teamStreak} wk
         </span>
       </div>
 
@@ -154,8 +154,8 @@ export default function Dashboard() {
         {!activity.missing && (
           <section className="card">
             <div className="mb-1 flex items-center justify-between">
-              <h2 className="font-medium">🔥 Around the fire</h2>
-              <Link to="/log" className="text-xs text-zinc-400 hover:text-zinc-200">Campfire log →</Link>
+              <h2>Activity</h2>
+              <Link to="/log" className="text-xs text-zinc-400 hover:text-zinc-200">All activity →</Link>
             </div>
             {recent.length ? <ActivityList items={recent} compact /> : <p className="py-3 text-sm text-zinc-500">Quiet so far. Things you both do show up here live.</p>}
           </section>

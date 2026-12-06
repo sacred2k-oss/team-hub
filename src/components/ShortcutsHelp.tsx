@@ -2,6 +2,7 @@ import Modal from './Modal'
 
 const KEYS: [string, string][] = [
   ['⌘ K  /  Ctrl K', 'Search everything & run commands'],
+  ['1 – 9, 0', 'Jump to menu item 01 – 10'],
   ['/', 'Search'],
   ['N', 'New task'],
   ['R', 'New restaurant'],

@@ -181,27 +181,27 @@ function MrrChart({ history, forecast }: { history: { key: string; mrr: number; 
       <svg viewBox={`0 0 ${W} ${H}`} className="h-52 w-full" onMouseLeave={() => setHover(null)}>
         <defs>
           <linearGradient id="mrr-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#ee7a24" stopOpacity="0.45" />
-            <stop offset="1" stopColor="#ee7a24" stopOpacity="0" />
+            <stop offset="0" stopColor="#ff9900" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#ff9900" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0.25, 0.5, 0.75, 1].map((f) => (
-          <line key={f} x1={pad.l} x2={W - pad.r} y1={y(max * f)} y2={y(max * f)} stroke="#29241f" strokeDasharray="3 5" />
+          <line key={f} x1={pad.l} x2={W - pad.r} y1={y(max * f)} y2={y(max * f)} stroke="#222222" strokeDasharray="3 5" />
         ))}
         <path d={area} fill="url(#mrr-fill)" />
-        <path d={line} fill="none" stroke="#f9953f" strokeWidth="2.5" strokeLinejoin="round" />
-        <path d={fc} fill="none" stroke="#f9953f" strokeOpacity="0.6" strokeWidth="2" strokeDasharray="5 5" />
-        <circle cx={x(n + 1)} cy={y(forecast)} r="4" fill="#100e0c" stroke="#f9953f" strokeOpacity="0.6" strokeWidth="2" />
+        <path d={line} fill="none" stroke="#ff9900" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d={fc} fill="none" stroke="#ff9900" strokeOpacity="0.6" strokeWidth="2" strokeDasharray="5 5" />
+        <circle cx={x(n + 1)} cy={y(forecast)} r="4" fill="#000000" stroke="#ff9900" strokeOpacity="0.6" strokeWidth="2" />
         {history.map((p, i) => (
           <g key={p.key}>
             <rect x={x(i) - W / steps / 2} y={0} width={W / steps} height={H} fill="transparent" onMouseEnter={() => setHover(i)} />
-            <circle cx={x(i)} cy={y(p.mrr)} r={hover === i ? 5 : 3} fill="#fde7a6" />
-            <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="#7a6e5d">
+            <circle cx={x(i)} cy={y(p.mrr)} r={hover === i ? 5 : 3} fill="#ffc24d" />
+            <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="11" fill="#686868">
               {monthLabel(p.key)}
             </text>
           </g>
         ))}
-        <text x={x(n + 1)} y={H - 6} textAnchor="end" fontSize="11" fill="#a84b17">
+        <text x={x(n + 1)} y={H - 6} textAnchor="end" fontSize="11" fill="#b36300">
           forecast
         </text>
       </svg>

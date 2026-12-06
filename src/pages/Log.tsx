@@ -7,7 +7,6 @@ import type { Activity } from '../lib/types'
 import { PageHeader, Spinner } from '../components/ui'
 import ActivityList from '../components/ActivityList'
 import UpgradeHint from '../components/UpgradeHint'
-import Campfire from '../components/Campfire'
 
 const FILTERS = [
   { id: 'all', label: 'Everything' },
@@ -73,19 +72,18 @@ export default function Log() {
   if (activity.missing) {
     return (
       <>
-        <PageHeader title="Campfire log" />
-        <UpgradeHint what="The Campfire log" />
+        <PageHeader title="Activity" />
+        <UpgradeHint what="The activity log" />
       </>
     )
   }
 
   return (
     <>
-      <PageHeader title="Campfire log" subtitle="Everything that happened around the fire. Updates live." />
+      <PageHeader title="Activity" subtitle="Everything both of you did, live. Post notes to each other here." />
 
       <form onSubmit={post} className="card mb-4 flex items-center gap-3">
-        <Campfire className="hidden h-10 w-11 shrink-0 sm:block" />
-        <input className="input flex-1" placeholder="Say something at the fire… (ideas, wins, links)" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={500} />
+        <input className="input flex-1" placeholder="Post a note… (ideas, wins, links)" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={500} />
         <button className="btn-primary shrink-0" disabled={!msg.trim()}>
           Post
         </button>
@@ -114,7 +112,7 @@ export default function Log() {
       {activity.loading ? (
         <Spinner />
       ) : days.length === 0 ? (
-        <div className="card py-10 text-center text-sm text-zinc-500">The log is empty. Add a task, move a restaurant or say hi at the fire.</div>
+        <div className="card py-10 text-center text-sm text-zinc-500">The log is empty. Add a task, move a restaurant or post a note.</div>
       ) : (
         <div className="space-y-5">
           {days.map((d) => (

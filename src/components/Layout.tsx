@@ -1,27 +1,37 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
+import { useData } from '../lib/data'
 import { pageName, usePresence } from '../lib/presence'
 import { useUI } from '../lib/ui'
 import { setPref, usePrefs } from '../lib/prefs'
 import { setAmbient } from '../lib/sound'
+import { formatTime, cityOf, isAwake } from '../lib/time'
 import { AGENCY_NAME } from '../config'
 import { KeyboardIcon, LogoutIcon, MoreIcon, MuteIcon, SearchIcon, SoundIcon } from './icons'
 import { isAgencyProject, NAV, NAV_GROUPS, PHONE_TABS } from './nav'
-import { useData } from '../lib/data'
 import PasswordModal from './PasswordModal'
-import { BatBadge } from './BatLogo'
-import Campfire from './Campfire'
+import BatLogo from './BatLogo'
 import Avatar from './Avatar'
 import Modal from './Modal'
+
+/** Two-digit function number shown before each menu item, e.g. "01". Keys 1–9 and 0 jump there. */
+const fn = (i: number) => String(i + 1).padStart(2, '0')
 
 export default function Layout() {
   const { me, signOut } = useAuth()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const ui = useUI()
   const prefs = usePrefs()
+  const { projects, tasks } = useData()
   const [pwOpen, setPwOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
+
+  const otherProjects = projects.rows
+    .filter((p) => !isAgencyProject(p.name) && p.status !== 'done')
+    .sort((a, b) => a.name.localeCompare(b.name))
+  const openCount = (id: string) => tasks.rows.filter((t) => t.project_id === id && t.status !== 'done').length
 
   // Browser tab title, e.g. "Pipeline · The Bat Cave"
   useEffect(() => {
@@ -30,7 +40,21 @@ export default function Layout() {
     setMoreOpen(false)
   }, [pathname])
 
-  // Browsers only allow sound after a tap/click, so start the fire on the first one.
+  // Number keys 1–9, 0 jump to the numbered menu items (when not typing).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if (e.metaKey || e.ctrlKey || e.altKey || el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return
+      if (document.querySelector('[role="dialog"]')) return
+      if (!/^[0-9]$/.test(e.key)) return
+      const i = e.key === '0' ? 9 : Number(e.key) - 1
+      if (NAV[i]) navigate(NAV[i].to)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navigate])
+
+  // Browsers only allow sound after a tap/click, so start the ambient sound on the first one.
   useEffect(() => {
     if (!prefs.ambient) return
     const start = () => setAmbient(true)
@@ -38,192 +62,180 @@ export default function Layout() {
     return () => window.removeEventListener('pointerdown', start)
   }, [prefs.ambient])
 
-  const toggleFire = () => {
+  const toggleAmbient = () => {
     setPref('ambient', !prefs.ambient)
     setAmbient(!prefs.ambient)
   }
 
-  const { projects, tasks } = useData()
-  const otherProjects = projects.rows
-    .filter((p) => !isAgencyProject(p.name) && p.status !== 'done')
-    .sort((a, b) => a.name.localeCompare(b.name))
-  const openCount = (id: string) => tasks.rows.filter((t) => t.project_id === id && t.status !== 'done').length
-
   return (
-    <div className="min-h-screen md:flex">
-      {/* ---------- Sidebar (tablet / desktop) ---------- */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-zinc-800/70 bg-zinc-950/55 p-4 backdrop-blur-md md:flex">
-        <div className="mb-5 flex items-center gap-2.5 px-2">
-          <BatBadge size="sm" />
-          <span className="font-display text-lg font-semibold">{AGENCY_NAME}</span>
-        </div>
+    <div className="flex min-h-screen flex-col">
+      {/* ================= Top command bar ================= */}
+      <header
+        className="sticky top-0 z-30 flex h-10 shrink-0 items-stretch border-b border-zinc-800 bg-black"
+        style={{ paddingTop: 'env(safe-area-inset-top)', height: 'calc(2.5rem + env(safe-area-inset-top))' }}
+      >
+        <Link to="/" className="flex items-center gap-2 bg-indigo-500 px-3 text-black md:w-56">
+          <BatLogo className="h-3.5 w-7" />
+          <span className="font-mono text-[12px] font-bold uppercase tracking-[0.18em]">{AGENCY_NAME.replace(/^The /i, '')}</span>
+        </Link>
 
         <button
           onClick={ui.openPalette}
-          className="mb-4 flex items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-500 transition hover:border-zinc-700 hover:text-zinc-300"
+          className="group flex min-w-0 flex-1 items-center gap-2 border-r border-zinc-800 px-3 text-left font-mono text-[12px] text-zinc-500 hover:bg-zinc-950"
         >
-          <SearchIcon className="h-4 w-4" />
-          <span className="flex-1 text-left">Search…</span>
-          <kbd className="rounded border border-zinc-700 px-1.5 text-[10px]">⌘K</kbd>
+          <span className="text-indigo-500">&gt;</span>
+          <span className="truncate group-hover:text-zinc-300">Search restaurants, tasks, commands</span>
+          <span className="caret -ml-1 text-indigo-500">▌</span>
+          <span className="ml-auto hidden shrink-0 bg-indigo-500 px-1.5 py-0.5 text-[10px] font-bold text-black sm:inline">⌘K &lt;GO&gt;</span>
         </button>
 
-        <nav className="flex flex-1 flex-col gap-4 overflow-y-auto">
-          {NAV_GROUPS.map((g) => (
-            <div key={g.id}>
-              <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-600">{g.label}</div>
-              <div className="flex flex-col gap-0.5">
-                {g.id === 'Projects' &&
-                  otherProjects.map((p) => (
-                    <Link
-                      key={p.id}
-                      to={`/tasks?project=${p.id}`}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-zinc-400 transition hover:bg-zinc-900 hover:text-zinc-200"
-                    >
-                      <span className="flex h-5 w-5 items-center justify-center text-[13px]">📁</span>
-                      <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                      {openCount(p.id) > 0 && <span className="text-[11px] text-zinc-600">{openCount(p.id)}</span>}
-                    </Link>
-                  ))}
-                {NAV.filter((n) => n.group === g.id).map(({ to, label, Icon, ...rest }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    end={'end' in rest}
-                    className={({ isActive }) =>
-                      `group flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
-                        isActive
-                          ? 'bg-gradient-to-r from-indigo-500/20 to-transparent text-white shadow-[inset_2px_0_0_theme(colors.indigo.400)]'
-                          : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'
-                      }`
-                    }
-                  >
-                    <Icon />
-                    {label}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
-          ))}
-        </nav>
+        <Clocks />
+        <PartnerStatus />
 
-        <CampPanel />
-
-        <div className="mt-3 flex items-center gap-1 border-t border-zinc-800 pt-3">
-          <div className="min-w-0 flex-1 px-1">
-            <div className="truncate text-sm font-medium">{me?.display_name}</div>
-            <button onClick={() => setPwOpen(true)} className="text-xs text-zinc-500 hover:text-zinc-300">
-              Change password
-            </button>
-          </div>
-          <IconBtn label={prefs.ambient ? 'Campfire sound off' : 'Campfire sound on'} onClick={toggleFire} active={prefs.ambient}>
+        <div className="hidden items-center md:flex">
+          <BarBtn label={prefs.ambient ? 'Ambient sound off' : 'Ambient sound on'} onClick={toggleAmbient} active={prefs.ambient}>
             {prefs.ambient ? <SoundIcon className="h-4 w-4" /> : <MuteIcon className="h-4 w-4" />}
-          </IconBtn>
-          <IconBtn label="Keyboard shortcuts" onClick={ui.openShortcuts}>
+          </BarBtn>
+          <BarBtn label="Keyboard shortcuts" onClick={ui.openShortcuts}>
             <KeyboardIcon className="h-4 w-4" />
-          </IconBtn>
-          <IconBtn label="Sign out" onClick={signOut}>
+          </BarBtn>
+          <BarBtn label="Sign out" onClick={signOut}>
             <LogoutIcon className="h-4 w-4" />
-          </IconBtn>
+          </BarBtn>
         </div>
-      </aside>
-
-      {/* ---------- Top bar (phone) ---------- */}
-      <header
-        className="sticky top-0 z-20 flex items-center justify-between border-b border-zinc-800 bg-zinc-950/85 px-4 pb-3 backdrop-blur md:hidden"
-        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
-      >
-        <div className="flex items-center gap-2">
-          <BatBadge size="sm" />
-          <span className="font-display text-lg font-semibold">{AGENCY_NAME}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <PartnerDot />
-          <button onClick={ui.openPalette} className="btn-ghost px-2 py-1.5" aria-label="Search">
-            <SearchIcon />
-          </button>
-        </div>
+        <button onClick={ui.openPalette} className="flex w-10 items-center justify-center text-zinc-400 md:hidden" aria-label="Search">
+          <SearchIcon className="h-4 w-4" />
+        </button>
       </header>
 
-      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-10 md:pt-8">
-        <div key={pathname} className="page-in">
-          <Outlet />
-        </div>
-      </main>
+      <div className="flex min-h-0 flex-1">
+        {/* ================= Function menu (desktop) ================= */}
+        <aside className="sticky top-10 hidden h-[calc(100vh-2.5rem)] w-56 shrink-0 flex-col border-r border-zinc-800 bg-black md:flex">
+          <nav className="flex-1 overflow-y-auto py-2">
+            {NAV_GROUPS.map((g) => (
+              <div key={g.id} className="mb-2">
+                <div className="flex items-center gap-2 px-3 pb-1 pt-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
+                  {g.label}
+                  <span className="h-px flex-1 bg-zinc-900" />
+                </div>
+                {NAV.filter((n) => n.group === g.id).map((n) => {
+                  const i = NAV.findIndex((x) => x.to === n.to)
+                  return (
+                    <NavLink
+                      key={n.to}
+                      to={n.to}
+                      end={'end' in n}
+                      className={({ isActive }) =>
+                        `flex h-8 items-center gap-2.5 px-3 text-[13px] transition ${
+                          isActive ? 'bg-indigo-500 font-medium text-black' : 'text-zinc-300 hover:bg-zinc-900 hover:text-indigo-300'
+                        }`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <span className={`w-5 font-mono text-[11px] ${isActive ? 'text-black/70' : 'text-indigo-500/80'}`}>{fn(i)}</span>
+                          <span className="flex-1 truncate">{n.label}</span>
+                        </>
+                      )}
+                    </NavLink>
+                  )
+                })}
+                {g.id === 'Projects' &&
+                  otherProjects.map((p) => (
+                    <Link key={p.id} to={`/tasks?project=${p.id}`} className="flex h-8 items-center gap-2.5 px-3 text-[13px] text-zinc-400 transition hover:bg-zinc-900 hover:text-indigo-300">
+                      <span className="w-5 font-mono text-[11px] text-zinc-600">›</span>
+                      <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                      {openCount(p.id) > 0 && <span className="font-mono text-[11px] text-zinc-600">{openCount(p.id)}</span>}
+                    </Link>
+                  ))}
+              </div>
+            ))}
+          </nav>
 
-      {/* ---------- Bottom tab bar (phone) ---------- */}
-      <nav
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-zinc-800 bg-zinc-950/90 backdrop-blur md:hidden"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-      >
-        {NAV.filter((n) => PHONE_TABS.includes(n.to)).map(({ to, short, Icon, ...rest }) => (
+          <div className="border-t border-zinc-800 px-3 py-2.5">
+            <div className="flex items-center gap-2">
+              <Avatar email={me?.email ?? null} />
+              <div className="min-w-0 flex-1 leading-tight">
+                <div className="truncate text-[13px]">{me?.display_name}</div>
+                <button onClick={() => setPwOpen(true)} className="font-mono text-[10px] uppercase tracking-wider text-zinc-600 hover:text-indigo-300">
+                  Change password
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* ================= Page ================= */}
+        <main className="min-w-0 flex-1 px-3 pb-24 pt-4 md:px-6 md:pb-10 md:pt-5">
+          <div key={pathname} className="page-in mx-auto max-w-[1400px]">
+            <Outlet />
+          </div>
+        </main>
+      </div>
+
+      {/* ================= Bottom tabs (phone) ================= */}
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-zinc-800 bg-black md:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        {NAV.filter((n) => PHONE_TABS.includes(n.to)).map((n) => (
           <NavLink
-            key={to}
-            to={to}
-            end={'end' in rest}
-            className={({ isActive }) => `flex flex-col items-center gap-1 py-2.5 text-[11px] ${isActive ? 'text-indigo-300' : 'text-zinc-500'}`}
+            key={n.to}
+            to={n.to}
+            end={'end' in n}
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-1 py-2 font-mono text-[10px] uppercase tracking-wider ${isActive ? 'bg-indigo-500 text-black' : 'text-zinc-500'}`
+            }
           >
-            <Icon />
-            {short}
+            <n.Icon className="h-[18px] w-[18px]" />
+            {n.short}
           </NavLink>
         ))}
-        <button
-          onClick={() => setMoreOpen(true)}
-          className={`flex flex-col items-center gap-1 py-2.5 text-[11px] ${
-            NAV.some((n) => !PHONE_TABS.includes(n.to) && pathname.startsWith(n.to) && n.to !== '/') ? 'text-indigo-300' : 'text-zinc-500'
-          }`}
-        >
-          <MoreIcon />
+        <button onClick={() => setMoreOpen(true)} className="flex flex-col items-center gap-1 py-2 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+          <MoreIcon className="h-[18px] w-[18px]" />
           More
         </button>
       </nav>
 
       {moreOpen && (
-        <Modal title="The Bat Cave" onClose={() => setMoreOpen(false)}>
+        <Modal title="Menu" onClose={() => setMoreOpen(false)}>
           {NAV_GROUPS.map((g) => {
             const items = NAV.filter((n) => n.group === g.id && !PHONE_TABS.includes(n.to))
             if (!items.length && !(g.id === 'Projects' && otherProjects.length)) return null
             return (
               <div key={g.id} className="mb-4">
-                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">{g.label}</div>
-                <div className="grid grid-cols-3 gap-2">
-                  {items.map(({ to, short, Icon }) => (
+                <div className="label">{g.label}</div>
+                <div className="divide-y divide-zinc-900 border border-zinc-800">
+                  {items.map((n) => (
                     <NavLink
-                      key={to}
-                      to={to}
-                      className={({ isActive }) =>
-                        `flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-4 text-xs ${
-                          isActive ? 'border-indigo-400/60 bg-indigo-500/15 text-white' : 'border-zinc-800 bg-zinc-900/60 text-zinc-300'
-                        }`
-                      }
+                      key={n.to}
+                      to={n.to}
+                      className={({ isActive }) => `flex items-center gap-3 px-3 py-3 text-sm ${isActive ? 'bg-indigo-500 text-black' : 'text-zinc-200'}`}
                     >
-                      <Icon />
-                      {short}
+                      <span className="w-5 font-mono text-[11px] text-indigo-500">{fn(NAV.findIndex((x) => x.to === n.to))}</span>
+                      {n.label}
                     </NavLink>
                   ))}
                   {g.id === 'Projects' &&
                     otherProjects.map((p) => (
-                      <Link key={p.id} to={`/tasks?project=${p.id}`} onClick={() => setMoreOpen(false)} className="flex flex-col items-center gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900/60 px-2 py-4 text-center text-xs text-zinc-300">
-                        <span className="text-lg leading-5">📁</span>
-                        <span className="line-clamp-1">{p.name}</span>
+                      <Link key={p.id} to={`/tasks?project=${p.id}`} onClick={() => setMoreOpen(false)} className="flex items-center gap-3 px-3 py-3 text-sm text-zinc-300">
+                        <span className="w-5 font-mono text-[11px] text-zinc-600">›</span>
+                        {p.name}
                       </Link>
                     ))}
                 </div>
               </div>
             )
           })}
-          <div className="mt-4"><CampPanel /></div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button className="btn-ghost border border-zinc-800" onClick={toggleFire}>
-              {prefs.ambient ? '🔥 Fire sound: on' : '🪵 Fire sound: off'}
+          <div className="grid grid-cols-2 gap-px border border-zinc-800 bg-zinc-800">
+            <button className="bg-black px-3 py-3 text-left text-sm" onClick={toggleAmbient}>
+              Ambient sound: <span className="font-mono text-indigo-400">{prefs.ambient ? 'ON' : 'OFF'}</span>
             </button>
-            <button className="btn-ghost border border-zinc-800" onClick={() => setPref('sound', !prefs.sound)}>
-              {prefs.sound ? '🔔 Chimes: on' : '🔕 Chimes: off'}
+            <button className="bg-black px-3 py-3 text-left text-sm" onClick={() => setPref('sound', !prefs.sound)}>
+              Chimes: <span className="font-mono text-indigo-400">{prefs.sound ? 'ON' : 'OFF'}</span>
             </button>
-            <button className="btn-ghost border border-zinc-800" onClick={() => { setMoreOpen(false); setPwOpen(true) }}>
+            <button className="bg-black px-3 py-3 text-left text-sm" onClick={() => { setMoreOpen(false); setPwOpen(true) }}>
               Change password
             </button>
-            <button className="btn-ghost border border-zinc-800" onClick={signOut}>
-              <LogoutIcon className="h-4 w-4" /> Sign out
+            <button className="bg-black px-3 py-3 text-left text-sm text-red-300" onClick={signOut}>
+              Sign out
             </button>
           </div>
         </Modal>
@@ -233,72 +245,56 @@ export default function Layout() {
   )
 }
 
-function IconBtn({ label, onClick, active, children }: { label: string; onClick: () => void; active?: boolean; children: React.ReactNode }) {
+function BarBtn({ label, onClick, active, children }: { label: string; onClick: () => void; active?: boolean; children: ReactNode }) {
   return (
     <button
       onClick={onClick}
       title={label}
       aria-label={label}
-      className={`rounded-lg p-2 transition hover:bg-zinc-800 ${active ? 'text-indigo-300' : 'text-zinc-500 hover:text-zinc-200'}`}
+      className={`flex h-full w-10 items-center justify-center border-l border-zinc-800 transition hover:bg-zinc-900 ${active ? 'text-indigo-400' : 'text-zinc-500 hover:text-zinc-200'}`}
     >
       {children}
     </button>
   )
 }
 
-/** Campfire + who else is in the cave right now, with a wave button. */
-function CampPanel() {
-  const { me, members } = useAuth()
-  const { online, wave } = usePresence()
-  const others = members.filter((m) => m.email !== me?.email)
+/** Live clocks for each team member's city, e.g. "JAKARTA 16:23". */
+function Clocks() {
+  const { members } = useAuth()
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 20_000)
+    return () => clearInterval(t)
+  }, [])
   return (
-    <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-3">
-      <div className="flex items-center gap-3">
-        <Campfire className="h-11 w-12 shrink-0" />
-        <div className="min-w-0 flex-1 space-y-1.5">
-          {others.map((m) => {
-            const o = online.find((x) => x.email === m.email)
-            return (
-              <div key={m.email} className="flex items-center gap-2">
-                <span className="relative">
-                  <Avatar email={m.email} />
-                  <span className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-zinc-900 ${o ? 'bg-emerald-400' : 'bg-zinc-600'}`} />
-                </span>
-                <div className="min-w-0 flex-1 leading-tight">
-                  <div className="truncate text-sm">{m.display_name.split(' ')[0]}</div>
-                  <div className="truncate text-[11px] text-zinc-500">{o ? `online · ${pageName(o.page)}` : "away from camp"}</div>
-                </div>
-                <button
-                  onClick={() => wave(m.email)}
-                  title={`Wave at ${m.display_name.split(' ')[0]}`}
-                  className="rounded-lg px-1.5 py-1 text-base transition hover:scale-110 hover:bg-zinc-800 active:scale-95"
-                >
-                  👋
-                </button>
-              </div>
-            )
-          })}
-          {!others.length && <p className="text-xs text-zinc-500">Just you at the fire.</p>}
-        </div>
-      </div>
+    <div className="hidden items-center gap-4 border-r border-zinc-800 px-3 font-mono text-[12px] lg:flex">
+      {members.map((m) => (
+        <span key={m.email} className="flex items-center gap-1.5" title={`${m.display_name} · ${isAwake(now, m.timezone) ? 'awake hours' : 'probably sleeping'}`}>
+          <span className={`h-1.5 w-1.5 ${isAwake(now, m.timezone) ? 'bg-emerald-400' : 'bg-zinc-700'}`} />
+          <span className="uppercase text-zinc-500">{cityOf(m.timezone).slice(0, 3)}</span>
+          <span className="text-zinc-100">{formatTime(now, m.timezone)}</span>
+        </span>
+      ))}
     </div>
   )
 }
 
-/** Tiny "partner is online" dot for the phone header. */
-function PartnerDot() {
+/** Partner online / away, with a wave button. */
+function PartnerStatus() {
   const { me, members } = useAuth()
-  const { isOnline } = usePresence()
+  const { online, wave } = usePresence()
   const partner = members.find((m) => m.email !== me?.email)
   if (!partner) return null
-  const on = isOnline(partner.email)
+  const o = online.find((x) => x.email === partner.email)
   return (
-    <span className="mr-1 flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900/70 py-1 pl-1 pr-2 text-[11px] text-zinc-400" title={on ? 'Online' : 'Away'}>
-      <span className="relative">
-        <Avatar email={partner.email} size="sm" />
-        <span className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-zinc-900 ${on ? 'bg-emerald-400' : 'bg-zinc-600'}`} />
-      </span>
-      {on ? 'online' : 'away'}
-    </span>
+    <button
+      onClick={() => wave(partner.email)}
+      title={`Wave at ${partner.display_name.split(' ')[0]}`}
+      className="flex items-center gap-2 border-r border-zinc-800 px-3 font-mono text-[11px] uppercase hover:bg-zinc-900"
+    >
+      <span className={`h-1.5 w-1.5 ${o ? 'bg-emerald-400' : 'bg-zinc-700'}`} />
+      <span className="text-zinc-200">{partner.display_name.split(' ')[0]}</span>
+      <span className={`hidden sm:inline ${o ? 'text-emerald-400' : 'text-zinc-600'}`}>{o ? `ONLINE · ${pageName(o.page)}` : 'AWAY'}</span>
+    </button>
   )
 }

@@ -26,7 +26,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/money': 'Revenue',
   '/clients': 'Clients',
   '/kit': 'Pitch kit',
-  '/log': 'Campfire log',
+  '/log': 'Activity',
   '/checkin': 'Check-in',
   '/studio': 'Website studio',
 }
@@ -64,7 +64,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
       .on('broadcast', { event: 'wave' }, ({ payload }) => {
         if (payload?.to !== me.email) return
         const from = membersRef.current.find((m) => m.email === payload.from)
-        toast(`👋 ${from?.display_name.split(' ')[0] ?? 'Your partner'} waves at you from the campfire`)
+        toast(`👋 ${from?.display_name.split(' ')[0] ?? 'Your partner'} waved at you`)
         chime('wave')
       })
       .subscribe((status) => {

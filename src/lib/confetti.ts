@@ -1,5 +1,5 @@
 /** Tiny confetti burst in campfire colors. No library needed. */
-const COLORS = ['#ee7a24', '#f9953f', '#fde7a6', '#fcd34d', '#34d399', '#fff8e7']
+const COLORS = ['#ff9900', '#ff9900', '#ffc24d', '#fcd34d', '#34d399', '#fff8e7']
 
 export function confetti(pieces = 140) {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return

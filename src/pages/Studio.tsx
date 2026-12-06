@@ -215,7 +215,7 @@ function ProjectCard({ p, restaurantName, onOpen }: { p: SiteProject; restaurant
             ⭐ Show in our portfolio
             <span className="block text-[11px] text-zinc-500">Only finished sites you're proud of. Ask the owner first.</span>
           </span>
-          <input type="checkbox" className="h-5 w-5 accent-[#ee7a24]" checked={p.in_portfolio} onChange={(e) => sites.update(p.id, { in_portfolio: e.target.checked })} />
+          <input type="checkbox" className="h-5 w-5 accent-[#ff9900]" checked={p.in_portfolio} onChange={(e) => sites.update(p.id, { in_portfolio: e.target.checked })} />
         </label>
 
         <div className="grid grid-cols-3 gap-2">

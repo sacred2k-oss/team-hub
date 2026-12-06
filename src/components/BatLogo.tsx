@@ -7,13 +7,14 @@ export default function BatLogo({ className = 'h-6 w-10' }: { className?: string
   )
 }
 
-/** Small round badge with the bat, used as the app logo. */
-export function BatBadge({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
-  const box = { sm: 'h-7 w-7 rounded-lg', md: 'h-8 w-8 rounded-xl', lg: 'h-20 w-20 rounded-3xl' }[size]
-  const bat = { sm: 'w-5', md: 'w-6', lg: 'w-14' }[size]
+/** Square logo badge: black bat on amber (or just the bat with `plain`). */
+export function BatBadge({ size = 'md', plain = false }: { size?: 'sm' | 'md' | 'lg'; plain?: boolean }) {
+  const box = { sm: 'h-5 w-5', md: 'h-7 w-7', lg: 'h-14 w-14' }[size]
+  const bat = { sm: 'w-4', md: 'w-5', lg: 'w-10' }[size]
+  if (plain) return <BatLogo className={`${bat} h-auto text-black`} />
   return (
-    <div className={`${box} flex shrink-0 items-center justify-center bg-zinc-900 ring-1 ring-amber-300/30 shadow-[0_0_24px_-6px_rgba(252,211,77,0.45)]`}>
-      <BatLogo className={`${bat} h-auto text-amber-300`} />
+    <div className={`${box} flex shrink-0 items-center justify-center bg-indigo-500`}>
+      <BatLogo className={`${bat} h-auto text-black`} />
     </div>
   )
 }

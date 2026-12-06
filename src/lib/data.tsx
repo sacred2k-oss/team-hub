@@ -49,7 +49,7 @@ function useCelebrations(rows: Restaurant[], loading: boolean, goals: Goal[]) {
         toast(
           reached
             ? `🏆 GOAL REACHED: ${goal!.title}!`
-            : `🔥 ${newlyPaying.map((r) => r.name).join(', ')} is now paying! That's ${count}.`,
+            : `✓ ${newlyPaying.map((r) => r.name).join(', ')} is now paying! That's ${count}.`,
         )
       }
     }

@@ -152,7 +152,9 @@ It then opens full-screen like a normal app.
 - **Streaks:** weeks in a row you both wrote the check-in.
 - **Campfire sound:** turn on a soft crackling fire in the menu (🔇 icon, or "More" on phones). Generated in the browser, nothing is downloaded.
 
-**Menu:** *Team* (Base, Agenda, All tasks, Log, Check-in) · *🍽️ Restaurant agency* (Clients, Pipeline, Website studio, Pitch kit, Revenue) · *Other projects* (each project gets its own link automatically).
+**Look:** black terminal style with amber accents. The menu items are numbered: press **1–9** or **0** to jump to them, **⌘K** for the command bar.
+
+**Menu:** *Team* (Base, Agenda, All tasks, Activity, Check-in) · *🍽️ Restaurant agency* (Clients, Pipeline, Website studio, Pitch kit, Revenue) · *Other projects* (each project gets its own link automatically).
 
 Everything updates live: when one of you changes something, the other sees it within a second or two.
 

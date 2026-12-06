@@ -62,7 +62,7 @@ export default function OnboardingPanel({ restaurant, compact = false }: { resta
           <li key={t.id} className="flex items-center gap-2 rounded-lg px-1 py-1 text-sm hover:bg-zinc-800/40">
             <input
               type="checkbox"
-              className="h-4 w-4 shrink-0 accent-[#ee7a24]"
+              className="h-4 w-4 shrink-0 accent-[#ff9900]"
               checked={t.status === 'done'}
               onChange={(e) => tasks.update(t.id, { status: e.target.checked ? 'done' : 'todo' })}
             />

@@ -271,7 +271,7 @@ function Review({ drafts, setDrafts, members }: { drafts: DraftTask[]; setDrafts
                 return (
                   <li key={d.key} className={`rounded-xl border p-2.5 transition ${d.include ? 'border-zinc-700 bg-zinc-900/60' : 'border-zinc-800 opacity-45'}`}>
                     <div className="flex items-start gap-2.5">
-                      <input type="checkbox" className="mt-1.5 h-4 w-4 shrink-0 accent-[#ee7a24]" checked={d.include} onChange={(e) => upd(d.key, { include: e.target.checked })} />
+                      <input type="checkbox" className="mt-1.5 h-4 w-4 shrink-0 accent-[#ff9900]" checked={d.include} onChange={(e) => upd(d.key, { include: e.target.checked })} />
                       <div className="min-w-0 flex-1">
                         <input className="w-full bg-transparent text-sm outline-none" value={d.title} onChange={(e) => upd(d.key, { title: e.target.value })} />
                         {d.description && <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{d.description}</p>}
