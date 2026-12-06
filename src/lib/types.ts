@@ -30,6 +30,7 @@ export type Task = {
   created_by: string | null
   created_at: string
   updated_at: string
+  restaurant_id?: string | null // set by upgrade-3 (client onboarding)
 }
 
 export const TASK_COLUMNS: { id: TaskStatus; label: string }[] = [
@@ -69,6 +70,7 @@ export type Restaurant = {
   created_by: string | null
   created_at: string
   updated_at: string
+  intake?: Record<string, unknown> | null // onboarding answers (upgrade-3)
 }
 
 export const STAGES: { id: Stage; label: string; dot: string; chip: string }[] = [

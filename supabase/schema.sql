@@ -480,3 +480,16 @@ begin
     alter publication supabase_realtime add table public.site_projects;
   end if;
 end $$;
+
+
+-- =====================================================================
+--  CLIENT ONBOARDING (same as supabase/upgrade-3-client-onboarding.sql)
+-- =====================================================================
+-- Tasks can belong to a client (restaurant), e.g. "Café Sonne: set up Google profile".
+alter table public.tasks
+  add column if not exists restaurant_id uuid references public.restaurants(id) on delete set null;
+create index if not exists tasks_restaurant_idx on public.tasks (restaurant_id);
+
+-- The answers from the onboarding questions ("what does the client want?").
+alter table public.restaurants
+  add column if not exists intake jsonb;

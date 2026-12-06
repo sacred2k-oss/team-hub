@@ -38,6 +38,11 @@ This adds the Campfire log, contact log, Pitch kit templates and the private "wh
 New SQL editor query → paste all of [`supabase/upgrade-2-website-studio.sql`](supabase/upgrade-2-website-studio.sql) → **Run**.
 This lets you save website projects. (The prompt builder and style gallery work even without it.)
 
+## Step 2d — Client onboarding (one time)
+
+New SQL editor query → paste all of [`supabase/upgrade-3-client-onboarding.sql`](supabase/upgrade-3-client-onboarding.sql) → **Run**.
+This links tasks to a client and stores the client's answers.
+
 ## Step 3 — Lock down login
 
 You log in with **email + password**. No login emails are sent, so there are no email limits.
@@ -132,9 +137,10 @@ It then opens full-screen like a normal app.
 | **Pipeline** | Every restaurant you talk to. Board view (drag between stages) or Table view (sort, quick stage change). Tap a restaurant for Call / Email / Map buttons. MRR = sum of the monthly price of all "Paying" restaurants. |
 | **Agenda** | The next 14 days: tasks and restaurant follow-ups per day, plus anything late. Tick tasks off, push follow-ups +1 day / +1 week, or mark them done. |
 | **Campfire log** | Live feed of everything you both do (new tasks, finished tasks, restaurants moving stages, calls, visits, check-ins). You can also post messages to each other there. |
-| **Treasury** | MRR, ARR, forecast (pipeline weighted by stage), MRR-over-time chart, sales funnel, milestones and how fast you need to sign to hit the goal. |
+| **Revenue** | MRR, ARR, forecast (pipeline weighted by stage), MRR-over-time chart, sales funnel, milestones and how fast you need to sign to hit the goal. |
 | **Pitch kit** | Your outreach messages (German + English). `{{restaurant}}`, `{{contact}}`, `{{city}}`, `{{price}}`, `{{me}}` fill in automatically. Inside a restaurant: **Pitch** → pick a template → Copy / Email / WhatsApp. |
 | **Website studio** | **Prompt builder:** fill in the blanks (restaurant, style, fonts, colors, sections, booking, language) → **Copy prompt** and paste it into Claude / Lovable / v0 to build the site. **Style gallery:** 7 example restaurant websites (fine dining, trattoria, modern, street food, Asian, café, German Gasthaus). Pick a restaurant to show it with their own name, then **Present** full-screen on your phone/tablet (arrows flip through styles). **Projects:** every site you build, with status, preview/live links and a “show in portfolio” switch. |
+| **Clients** | Every paying restaurant. When a restaurant moves to **Paying**, a card pops up: **Start onboarding** asks what the client wants (website? Google profile? reservations? NFC cards? social? menu? ordering? + details like domain, logo, photos, booking tool, go-live date) and then builds a **to-do list made for that client**, with due dates spread until go-live. You can untick or edit tasks before creating them. Progress shows on the client card and inside the restaurant. |
 | **Check-in** | Once a week each of you writes: what I did, what's next, what's blocking me. Both shown side by side. Use the arrows to look at earlier weeks. |
 
 **Extras**
@@ -145,6 +151,8 @@ It then opens full-screen like a normal app.
 - **Celebrations:** when a restaurant becomes Paying (by either of you), confetti for both. Reaching the goal: bigger confetti.
 - **Streaks:** weeks in a row you both wrote the check-in.
 - **Campfire sound:** turn on a soft crackling fire in the menu (🔇 icon, or "More" on phones). Generated in the browser, nothing is downloaded.
+
+**Menu:** *Team* (Base, Agenda, All tasks, Log, Check-in) · *🍽️ Restaurant agency* (Clients, Pipeline, Website studio, Pitch kit, Revenue) · *Other projects* (each project gets its own link automatically).
 
 Everything updates live: when one of you changes something, the other sees it within a second or two.
 

@@ -75,6 +75,21 @@ export function useTable<T extends Row>(table: string, opts: { optional?: boolea
     [table, toast],
   )
 
+  /** Insert many rows at once (one request). */
+  const insertMany = useCallback(
+    async (values: Partial<T>[]) => {
+      const { data, error } = await supabase.from(table).insert(values as never).select()
+      if (error) {
+        toast(`Couldn't save: ${error.message}`, 'error')
+        return null
+      }
+      const added = (data ?? []) as T[]
+      setRows((r) => [...r, ...added.filter((a) => !r.some((x) => x.id === a.id))])
+      return added
+    },
+    [table, toast],
+  )
+
   const update = useCallback(
     async (id: string, values: Partial<T>) => {
       const before = rowsRef.current.find((x) => x.id === id)
@@ -105,5 +120,5 @@ export function useTable<T extends Row>(table: string, opts: { optional?: boolea
     [table, toast],
   )
 
-  return { rows, loading, missing, insert, update, remove, reload }
+  return { rows, loading, missing, insert, insertMany, update, remove, reload }
 }

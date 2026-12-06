@@ -15,6 +15,7 @@ import Money from './pages/Money'
 import Kit from './pages/Kit'
 import Log from './pages/Log'
 import Studio from './pages/Studio'
+import Clients from './pages/Clients'
 import StudioPreview from './pages/StudioPreview'
 import { DataProvider } from './lib/data'
 import { PresenceProvider } from './lib/presence'
@@ -75,6 +76,7 @@ export default function App() {
         <Route path="kit" element={<Kit />} />
         <Route path="log" element={<Log />} />
         <Route path="studio" element={<Studio />} />
+        <Route path="clients" element={<Clients />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

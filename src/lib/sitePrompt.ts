@@ -107,8 +107,13 @@ export function applyStyle(b: Brief, styleId: string): Brief {
 
 /** Fill the brief from a restaurant in the pipeline. */
 export function fromRestaurant(b: Brief, r: Restaurant): Brief {
+  // Use the answers from client onboarding if there are any.
+  const w = (r.intake as { website?: { style?: string; languages?: 'de' | 'de-en'; photos?: string } } | null | undefined)?.website
+  const base = w?.style ? applyStyle(b, w.style) : b
   return {
-    ...b,
+    ...base,
+    languages: w?.languages ?? base.languages,
+    photos: w?.photos === 'have' || w?.photos === 'shoot' ? 'client' : base.photos,
     restaurantId: r.id,
     name: r.name,
     city: r.city,

@@ -3,12 +3,16 @@ import TaskModal, { type TaskDraft } from '../components/TaskModal'
 import RestaurantModal, { type RestaurantDraft } from '../components/RestaurantModal'
 import CommandPalette from '../components/CommandPalette'
 import ShortcutsHelp from '../components/ShortcutsHelp'
+import OnboardingWizard from '../components/OnboardingWizard'
+import OnboardPrompt from '../components/OnboardPrompt'
+import type { Restaurant } from './types'
 
 type UI = {
   openTask: (t: TaskDraft) => void
   openRestaurant: (r: RestaurantDraft) => void
   openPalette: () => void
   openShortcuts: () => void
+  openOnboarding: (r: Restaurant) => void
 }
 const Ctx = createContext<UI | null>(null)
 
@@ -18,6 +22,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const [restaurant, setRestaurant] = useState<RestaurantDraft | null>(null)
   const [palette, setPalette] = useState(false)
   const [help, setHelp] = useState(false)
+  const [onboard, setOnboard] = useState<Restaurant | null>(null)
 
   const api = useMemo<UI>(
     () => ({
@@ -25,6 +30,10 @@ export function UIProvider({ children }: { children: ReactNode }) {
       openRestaurant: setRestaurant,
       openPalette: () => setPalette(true),
       openShortcuts: () => setHelp(true),
+      openOnboarding: (r: Restaurant) => {
+        setRestaurant(null)
+        setOnboard(r)
+      },
     }),
     [],
   )
@@ -64,6 +73,8 @@ export function UIProvider({ children }: { children: ReactNode }) {
       {restaurant && <RestaurantModal restaurant={restaurant} onClose={() => setRestaurant(null)} />}
       {palette && <CommandPalette onClose={() => setPalette(false)} />}
       {help && <ShortcutsHelp onClose={() => setHelp(false)} />}
+      {onboard && <OnboardingWizard restaurant={onboard} onClose={() => setOnboard(null)} />}
+      <OnboardPrompt onStart={(r) => setOnboard(r)} />
     </Ctx.Provider>
   )
 }

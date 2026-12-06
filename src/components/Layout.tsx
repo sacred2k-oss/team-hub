@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { pageName, usePresence } from '../lib/presence'
 import { useUI } from '../lib/ui'
@@ -7,7 +7,8 @@ import { setPref, usePrefs } from '../lib/prefs'
 import { setAmbient } from '../lib/sound'
 import { AGENCY_NAME } from '../config'
 import { KeyboardIcon, LogoutIcon, MoreIcon, MuteIcon, SearchIcon, SoundIcon } from './icons'
-import { NAV, PHONE_TABS } from './nav'
+import { isAgencyProject, NAV, NAV_GROUPS, PHONE_TABS } from './nav'
+import { useData } from '../lib/data'
 import PasswordModal from './PasswordModal'
 import { BatBadge } from './BatLogo'
 import Campfire from './Campfire'
@@ -42,7 +43,11 @@ export default function Layout() {
     setAmbient(!prefs.ambient)
   }
 
-  const groups = ['Camp', 'Hunt', 'Build'] as const
+  const { projects, tasks } = useData()
+  const otherProjects = projects.rows
+    .filter((p) => !isAgencyProject(p.name) && p.status !== 'done')
+    .sort((a, b) => a.name.localeCompare(b.name))
+  const openCount = (id: string) => tasks.rows.filter((t) => t.project_id === id && t.status !== 'done').length
 
   return (
     <div className="min-h-screen md:flex">
@@ -63,11 +68,23 @@ export default function Layout() {
         </button>
 
         <nav className="flex flex-1 flex-col gap-4 overflow-y-auto">
-          {groups.map((g) => (
-            <div key={g}>
-              <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-600">{g}</div>
+          {NAV_GROUPS.map((g) => (
+            <div key={g.id}>
+              <div className="mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-600">{g.label}</div>
               <div className="flex flex-col gap-0.5">
-                {NAV.filter((n) => n.group === g).map(({ to, label, Icon, ...rest }) => (
+                {g.id === 'Projects' &&
+                  otherProjects.map((p) => (
+                    <Link
+                      key={p.id}
+                      to={`/tasks?project=${p.id}`}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-zinc-400 transition hover:bg-zinc-900 hover:text-zinc-200"
+                    >
+                      <span className="flex h-5 w-5 items-center justify-center text-[13px]">📁</span>
+                      <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                      {openCount(p.id) > 0 && <span className="text-[11px] text-zinc-600">{openCount(p.id)}</span>}
+                    </Link>
+                  ))}
+                {NAV.filter((n) => n.group === g.id).map(({ to, label, Icon, ...rest }) => (
                   <NavLink
                     key={to}
                     to={to}
@@ -162,22 +179,38 @@ export default function Layout() {
 
       {moreOpen && (
         <Modal title="The Bat Cave" onClose={() => setMoreOpen(false)}>
-          <div className="grid grid-cols-3 gap-2">
-            {NAV.filter((n) => !PHONE_TABS.includes(n.to)).map(({ to, short, Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-4 text-xs ${
-                    isActive ? 'border-indigo-400/60 bg-indigo-500/15 text-white' : 'border-zinc-800 bg-zinc-900/60 text-zinc-300'
-                  }`
-                }
-              >
-                <Icon />
-                {short}
-              </NavLink>
-            ))}
-          </div>
+          {NAV_GROUPS.map((g) => {
+            const items = NAV.filter((n) => n.group === g.id && !PHONE_TABS.includes(n.to))
+            if (!items.length && !(g.id === 'Projects' && otherProjects.length)) return null
+            return (
+              <div key={g.id} className="mb-4">
+                <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">{g.label}</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {items.map(({ to, short, Icon }) => (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      className={({ isActive }) =>
+                        `flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-4 text-xs ${
+                          isActive ? 'border-indigo-400/60 bg-indigo-500/15 text-white' : 'border-zinc-800 bg-zinc-900/60 text-zinc-300'
+                        }`
+                      }
+                    >
+                      <Icon />
+                      {short}
+                    </NavLink>
+                  ))}
+                  {g.id === 'Projects' &&
+                    otherProjects.map((p) => (
+                      <Link key={p.id} to={`/tasks?project=${p.id}`} onClick={() => setMoreOpen(false)} className="flex flex-col items-center gap-1.5 rounded-2xl border border-zinc-800 bg-zinc-900/60 px-2 py-4 text-center text-xs text-zinc-300">
+                        <span className="text-lg leading-5">📁</span>
+                        <span className="line-clamp-1">{p.name}</span>
+                      </Link>
+                    ))}
+                </div>
+              </div>
+            )
+          })}
           <div className="mt-4"><CampPanel /></div>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <button className="btn-ghost border border-zinc-800" onClick={toggleFire}>

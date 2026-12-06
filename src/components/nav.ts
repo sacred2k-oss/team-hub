@@ -1,17 +1,33 @@
-import { AgendaIcon, BrushIcon, CoinsIcon, FlameIcon, FolderIcon, HomeIcon, MegaphoneIcon, NoteIcon, StoreIcon, TasksIcon } from './icons'
+import { AgendaIcon, BrushIcon, CoinsIcon, FlameIcon, FolderIcon, HomeIcon, MegaphoneIcon, NoteIcon, StoreIcon, TasksIcon, UsersIcon } from './icons'
 
+/**
+ * Menu, grouped by what it's for:
+ *  - Team:              shared stuff for both of you
+ *  - Restaurant agency: everything for the restaurant business
+ *  - Projects:          your other projects (added automatically from the Projects page)
+ */
 export const NAV = [
-  { to: '/', label: 'Base', short: 'Base', Icon: HomeIcon, end: true, group: 'Camp' },
-  { to: '/agenda', label: 'Agenda', short: 'Agenda', Icon: AgendaIcon, group: 'Camp' },
-  { to: '/log', label: 'Campfire log', short: 'Log', Icon: FlameIcon, group: 'Camp' },
-  { to: '/checkin', label: 'Weekly check-in', short: 'Check-in', Icon: NoteIcon, group: 'Camp' },
-  { to: '/pipeline', label: 'Pipeline', short: 'Pipeline', Icon: StoreIcon, group: 'Hunt' },
-  { to: '/money', label: 'Treasury', short: 'Treasury', Icon: CoinsIcon, group: 'Hunt' },
-  { to: '/kit', label: 'Pitch kit', short: 'Kit', Icon: MegaphoneIcon, group: 'Hunt' },
-  { to: '/studio', label: 'Website studio', short: 'Studio', Icon: BrushIcon, group: 'Build' },
-  { to: '/tasks', label: 'Tasks', short: 'Tasks', Icon: TasksIcon, group: 'Build' },
-  { to: '/projects', label: 'Projects', short: 'Projects', Icon: FolderIcon, group: 'Build' },
+  { to: '/', label: 'Base', short: 'Base', Icon: HomeIcon, end: true, group: 'Team' },
+  { to: '/agenda', label: 'Agenda', short: 'Agenda', Icon: AgendaIcon, group: 'Team' },
+  { to: '/tasks', label: 'All tasks', short: 'Tasks', Icon: TasksIcon, group: 'Team' },
+  { to: '/log', label: 'Campfire log', short: 'Log', Icon: FlameIcon, group: 'Team' },
+  { to: '/checkin', label: 'Weekly check-in', short: 'Check-in', Icon: NoteIcon, group: 'Team' },
+  { to: '/clients', label: 'Clients', short: 'Clients', Icon: UsersIcon, group: 'Restaurant agency' },
+  { to: '/pipeline', label: 'Pipeline', short: 'Pipeline', Icon: StoreIcon, group: 'Restaurant agency' },
+  { to: '/studio', label: 'Website studio', short: 'Studio', Icon: BrushIcon, group: 'Restaurant agency' },
+  { to: '/kit', label: 'Pitch kit', short: 'Kit', Icon: MegaphoneIcon, group: 'Restaurant agency' },
+  { to: '/money', label: 'Revenue', short: 'Revenue', Icon: CoinsIcon, group: 'Restaurant agency' },
+  { to: '/projects', label: 'All projects', short: 'Projects', Icon: FolderIcon, group: 'Projects' },
+] as const
+
+export const NAV_GROUPS = [
+  { id: 'Team', label: 'Team' },
+  { id: 'Restaurant agency', label: '🍽️ Restaurant agency' },
+  { id: 'Projects', label: 'Other projects' },
 ] as const
 
 /** The 4 tabs always visible at the bottom on phones (the rest live under "More"). */
-export const PHONE_TABS = ['/', '/agenda', '/pipeline', '/tasks']
+export const PHONE_TABS = ['/', '/agenda', '/clients', '/pipeline']
+
+/** Projects that get their own menu link (everything except the restaurant agency, which has its own section). */
+export const isAgencyProject = (name: string) => /restaurant/i.test(name)

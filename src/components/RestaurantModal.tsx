@@ -4,6 +4,7 @@ import { useData } from '../lib/data'
 import { todayISO } from '../lib/dates'
 import { STAGES, type Restaurant, type Stage } from '../lib/types'
 import RestaurantExtras from './RestaurantExtras'
+import OnboardingPanel from './OnboardingPanel'
 
 export type RestaurantDraft = Partial<Restaurant>
 
@@ -172,6 +173,11 @@ export default function RestaurantModal({ restaurant, onClose }: { restaurant: R
           <textarea id="r-notes" rows={4} className="input" value={form.notes} onChange={(e) => set('notes', e.target.value)} />
         </div>
       </form>
+      {!isNew && (restaurant.stage === 'paying' || form.stage === 'paying' || restaurant.intake) && (
+        <div className="mt-5">
+          <OnboardingPanel restaurant={restaurant as Restaurant} />
+        </div>
+      )}
       {!isNew && <RestaurantExtras restaurant={restaurant as Restaurant} />}
     </Modal>
   )

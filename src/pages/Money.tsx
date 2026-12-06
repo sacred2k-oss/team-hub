@@ -63,7 +63,7 @@ export default function Money() {
 
   return (
     <>
-      <PageHeader title="Treasury" subtitle="Where the gold comes from, and where it's heading." />
+      <PageHeader title="Revenue" subtitle="Restaurant agency · what comes in every month, and where it's heading." />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Big label="MRR" value={formatEUR(mrr)} sub={`${paying.length} paying`} accent="text-emerald-300" />

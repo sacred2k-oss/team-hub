@@ -6,7 +6,7 @@ import { STAGES, type Restaurant, type Stage } from '../lib/types'
 import { PageHeader, Spinner } from '../components/ui'
 import { CalendarIcon, PlusIcon } from '../components/icons'
 import Board from '../components/Board'
-import RestaurantModal, { type RestaurantDraft } from '../components/RestaurantModal'
+import { useUI } from '../lib/ui'
 
 type View = 'board' | 'table'
 type SortKey = 'name' | 'city' | 'stage' | 'monthly_price' | 'next_step_date'
@@ -35,7 +35,7 @@ export default function Pipeline() {
   const [view, setView] = useState<View>(() => load('pipeline-view', 'board'))
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>(() => load('pipeline-sort', { key: 'next_step_date', asc: true }))
-  const [editing, setEditing] = useState<RestaurantDraft | null>(null)
+  const { openRestaurant: setEditing } = useUI()
 
   useEffect(() => save('pipeline-view', view), [view])
   useEffect(() => save('pipeline-sort', sort), [sort])
@@ -114,7 +114,6 @@ export default function Pipeline() {
         }} />
       )}
 
-      {editing && <RestaurantModal restaurant={editing} onClose={() => setEditing(null)} />}
     </>
   )
 }
