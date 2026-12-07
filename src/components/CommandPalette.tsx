@@ -6,9 +6,9 @@ import { usePresence } from '../lib/presence'
 import { useUI } from '../lib/ui'
 import { setPref, usePrefs } from '../lib/prefs'
 import { setAmbient } from '../lib/sound'
+import { startBreak, startFocus } from '../lib/focus'
 import { STAGES } from '../lib/types'
 import { NAV } from './nav'
-import { SearchIcon } from './icons'
 
 type Item = { id: string; group: string; label: string; hint?: string; icon?: ReactNode; run: () => void }
 
@@ -24,7 +24,7 @@ const match = (q: string, ...fields: (string | null | undefined)[]) => {
 /** ⌘K / Ctrl+K: search everything and run quick actions. */
 export default function CommandPalette({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
-  const { tasks, restaurants, projects, templates } = useData()
+  const { tasks, restaurants, projects, templates, settings } = useData()
   const { me, members } = useAuth()
   const { isOnline, wave } = usePresence()
   const ui = useUI()
@@ -39,6 +39,12 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
     const actions: Item[] = [
       { id: 'a-task', group: 'Actions', label: 'New task', hint: 'N', icon: '➕', run: () => ui.openTask({ status: 'todo' }) },
       { id: 'a-rest', group: 'Actions', label: 'New restaurant', hint: 'R', icon: '🍽️', run: () => ui.openRestaurant({ stage: 'lead' }) },
+      { id: 'a-offer', group: 'Actions', label: 'New offer (price quote / PDF)', icon: '🧾', run: go('/quote') },
+      { id: 'a-note', group: 'Actions', label: 'New note', icon: '🗒️', run: go('/notes') },
+      { id: 'a-focus', group: 'Actions', label: 'Start focus timer · 25 min', hint: 'F', icon: '◷', run: () => startFocus(25) },
+      { id: 'a-focus50', group: 'Actions', label: 'Start focus timer · 50 min', icon: '◷', run: () => startFocus(50) },
+      { id: 'a-break', group: 'Actions', label: 'Take a 5-minute break', icon: '☕', run: () => startBreak(5) },
+      { id: 'a-present', group: 'Actions', label: 'Start client presentation', hint: 'P', icon: '▶', run: go('/present') },
       ...(partner
         ? [{
             id: 'a-wave',
@@ -78,6 +84,10 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
           icon: '🍽️',
           run: () => ui.openRestaurant(r),
         })),
+      ...restaurants.rows
+        .filter((r) => match(q, r.name))
+        .slice(0, 2)
+        .map((r) => ({ id: `ro-${r.id}`, group: 'Restaurants', label: `Make an offer for ${r.name}`, hint: 'offer', icon: '🧾', run: go(`/quote?r=${r.id}`) })),
       ...tasks.rows
         .filter((t) => match(q, t.title, t.description))
         .sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done'))
@@ -91,9 +101,13 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
         .filter((t) => match(q, t.title, t.body))
         .slice(0, 4)
         .map((t) => ({ id: `tp-${t.id}`, group: 'Pitch kit', label: t.title, icon: '📣', run: go('/kit') })),
+      ...settings.rows
+        .filter((n) => n.id.startsWith('note:') && match(q, String(n.value.title ?? ''), String(n.value.body ?? '')))
+        .slice(0, 4)
+        .map((n) => ({ id: `n-${n.id}`, group: 'Notes', label: String(n.value.title || 'Untitled'), icon: '🗒️', run: go(`/notes?n=${encodeURIComponent(n.id)}`) })),
     ]
     return [...actions.filter((a) => match(q, a.label)), ...pages.filter((p) => match(q, p.label)), ...found]
-  }, [q, tasks.rows, restaurants.rows, projects.rows, templates.rows, members, me, isOnline, wave, ui, navigate, prefs])
+  }, [q, tasks.rows, restaurants.rows, projects.rows, templates.rows, settings.rows, members, me, isOnline, wave, ui, navigate, prefs])
 
   useEffect(() => setActive(0), [q])
   useEffect(() => {
@@ -109,18 +123,18 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
 
   let lastGroup = ''
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-3 pt-[12vh] backdrop-blur-sm" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-3 pt-[12vh]" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-label="Command palette"
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-zinc-700/70 bg-zinc-900/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9),0_0_40px_-10px_rgba(238,122,36,0.25)]"
+        className="w-full max-w-xl overflow-hidden border border-indigo-500/60 bg-black shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-zinc-800 px-4">
-          <SearchIcon className="h-5 w-5 text-zinc-500" />
+          <span className="font-mono text-indigo-500">&gt;</span>
           <input
             autoFocus
-            className="w-full bg-transparent py-4 text-base outline-none placeholder:text-zinc-500"
+            className="w-full bg-transparent py-3.5 font-mono text-[14px] outline-none placeholder:text-zinc-600"
             placeholder="Search restaurants, tasks, templates… or type a command"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -137,31 +151,31 @@ export default function CommandPalette({ onClose }: { onClose: () => void }) {
               } else if (e.key === 'Escape') onClose()
             }}
           />
-          <kbd className="hidden rounded-md border border-zinc-700 px-1.5 py-0.5 text-[10px] text-zinc-500 sm:block">ESC</kbd>
+          <kbd className="hidden border border-zinc-700 px-1.5 py-0.5 text-[10px] text-zinc-500 sm:block">ESC</kbd>
         </div>
         <div ref={listRef} className="max-h-[55vh] overflow-y-auto p-2">
-          {items.length === 0 && <p className="px-3 py-8 text-center text-sm text-zinc-500">Nothing found in the cave.</p>}
+          {items.length === 0 && <p className="px-3 py-8 text-center text-sm text-zinc-500">No results.</p>}
           {items.map((item, i) => {
             const header = item.group !== lastGroup ? item.group : null
             lastGroup = item.group
             return (
               <div key={item.id}>
-                {header && <div className="px-3 pb-1 pt-3 text-[11px] font-medium uppercase tracking-wider text-zinc-500">{header}</div>}
+                {header && <div className="px-3 pb-1 pt-3 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-400/80">{header}</div>}
                 <button
                   data-i={i}
                   onMouseMove={() => setActive(i)}
                   onClick={() => run(i)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${i === active ? 'bg-indigo-500/15 text-white' : 'text-zinc-300'}`}
+                  className={`flex w-full items-center gap-3 px-3 py-2 text-left text-[13px] ${i === active ? 'bg-indigo-500 text-black' : 'text-zinc-300'}`}
                 >
-                  <span className="flex w-5 shrink-0 justify-center text-zinc-400">{item.icon}</span>
+                  <span className="flex w-5 shrink-0 justify-center opacity-70">{item.icon}</span>
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  {item.hint && <span className="shrink-0 text-xs text-zinc-500">{item.hint}</span>}
+                  {item.hint && <span className={`shrink-0 font-mono text-[11px] ${i === active ? 'text-black/60' : 'text-zinc-500'}`}>{item.hint}</span>}
                 </button>
               </div>
             )
           })}
         </div>
-        <div className="flex gap-4 border-t border-zinc-800 px-4 py-2 text-[11px] text-zinc-500">
+        <div className="flex gap-4 border-t border-zinc-800 px-4 py-2 font-mono text-[10px] uppercase text-zinc-600">
           <span>↑↓ move</span>
           <span>↵ open</span>
           <span className="ml-auto">⌘K anywhere</span>

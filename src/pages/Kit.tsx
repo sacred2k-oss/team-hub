@@ -91,7 +91,7 @@ export default function Kit() {
                     Edit
                   </button>
                 </div>
-                <pre className="mb-3 max-h-56 flex-1 overflow-auto whitespace-pre-wrap rounded-xl bg-zinc-950/60 p-3 font-sans text-sm leading-relaxed text-zinc-300">{text}</pre>
+                <pre className="mb-3 max-h-56 flex-1 overflow-auto whitespace-pre-wrap bg-zinc-950/60 p-3 font-sans text-sm leading-relaxed text-zinc-300">{text}</pre>
                 <button
                   className="btn-ghost border border-zinc-800"
                   onClick={async () => {

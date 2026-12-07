@@ -78,7 +78,7 @@ export default function Pitch() {
       </section>
 
       {/* ---------- Settings ---------- */}
-      {!canSave && <div className="mb-5"><UpgradeHint what="Saving your own prices" /></div>}
+      {!canSave && <div className="mb-5"><UpgradeHint what="Saving your own prices" file="upgrade-4-pitch.sql" /></div>}
 
       <section className="card mb-5">
         <h2 className="mb-3">Your details (shown on the first and last slide)</h2>

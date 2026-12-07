@@ -70,7 +70,7 @@ export default function OnboardingWizard({ restaurant, onClose }: { restaurant: 
   if (!upgraded) {
     return (
       <Modal title={`Onboard ${restaurant.name}`} onClose={onClose}>
-        <UpgradeHint what="Client onboarding" />
+        <UpgradeHint what="Client onboarding" file="upgrade-3-client-onboarding.sql" />
         <p className="mt-3 text-xs text-zinc-500">File: supabase/upgrade-3-client-onboarding.sql</p>
       </Modal>
     )
@@ -113,7 +113,7 @@ export default function OnboardingWizard({ restaurant, onClose }: { restaurant: 
       </div>
 
       {existing.length > 0 && step === 0 && (
-        <p className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-200">
+        <p className="mb-4 border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-200">
           {restaurant.name} already has {existing.length} onboarding tasks ({existing.filter((t) => t.status === 'done').length} done). Running this again adds new ones.
         </p>
       )}
@@ -127,7 +127,7 @@ export default function OnboardingWizard({ restaurant, onClose }: { restaurant: 
                 key={s.id}
                 type="button"
                 onClick={() => set('services', has(s.id) ? i.services.filter((x) => x !== s.id) : [...i.services, s.id])}
-                className={`flex items-start gap-3 rounded-xl border p-3 text-left transition ${has(s.id) ? 'border-indigo-400 bg-indigo-500/10' : 'border-zinc-800 hover:border-zinc-600'}`}
+                className={`flex items-start gap-3 border p-3 text-left transition ${has(s.id) ? 'border-indigo-400 bg-indigo-500/10' : 'border-zinc-800 hover:border-zinc-600'}`}
               >
                 <span className="text-xl">{s.emoji}</span>
                 <span>
@@ -253,7 +253,7 @@ function Review({ drafts, setDrafts, members }: { drafts: DraftTask[]; setDrafts
               .map((d) => {
                 const p = PRIORITIES.find((x) => x.id === d.priority)!
                 return (
-                  <li key={d.key} className={`rounded-xl border p-2.5 transition ${d.include ? 'border-zinc-700 bg-zinc-900/60' : 'border-zinc-800 opacity-45'}`}>
+                  <li key={d.key} className={` border p-2.5 transition ${d.include ? 'border-zinc-700 bg-zinc-900/60' : 'border-zinc-800 opacity-45'}`}>
                     <div className="flex items-start gap-2.5">
                       <input type="checkbox" className="mt-1.5 h-4 w-4 shrink-0 accent-[#ff9900]" checked={d.include} onChange={(e) => upd(d.key, { include: e.target.checked })} />
                       <div className="min-w-0 flex-1">
@@ -261,8 +261,8 @@ function Review({ drafts, setDrafts, members }: { drafts: DraftTask[]; setDrafts
                         {d.description && <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{d.description}</p>}
                         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
                           <span className={`h-2 w-2 rounded-full ${p.dot}`} title={`${p.label} priority`} />
-                          <input type="date" className="rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-xs" value={d.due} onChange={(e) => upd(d.key, { due: e.target.value })} />
-                          <select className="rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-xs" value={d.assignee} onChange={(e) => upd(d.key, { assignee: e.target.value })}>
+                          <input type="date" className="border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-xs" value={d.due} onChange={(e) => upd(d.key, { due: e.target.value })} />
+                          <select className="border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-xs" value={d.assignee} onChange={(e) => upd(d.key, { assignee: e.target.value })}>
                             {members.map((m) => (
                               <option key={m.email} value={m.email}>
                                 {m.name}
@@ -285,7 +285,7 @@ function Review({ drafts, setDrafts, members }: { drafts: DraftTask[]; setDrafts
 // ---------- small helpers ----------
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-3 rounded-2xl border border-zinc-800 p-4">
+    <section className="space-y-3 border border-zinc-800 p-4">
       <h3 className="font-medium">{title}</h3>
       {children}
     </section>
@@ -301,7 +301,7 @@ function Q({ title, hint }: { title: string; hint?: string }) {
 }
 function Chip({ on, click, children }: { on: boolean; click: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={click} className={`rounded-xl border px-3 py-1.5 text-sm transition ${on ? 'border-indigo-400 bg-indigo-500/15 text-white' : 'border-zinc-800 text-zinc-400 hover:border-zinc-600'}`}>
+    <button type="button" onClick={click} className={` border px-3 py-1.5 text-sm transition ${on ? 'border-indigo-400 bg-indigo-500/15 text-white' : 'border-zinc-800 text-zinc-400 hover:border-zinc-600'}`}>
       {children}
     </button>
   )

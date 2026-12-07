@@ -135,7 +135,7 @@ function TaskCard({ task, projectName, dragging }: { task: Task; projectName: Ma
   const project = task.project_id ? projectName.get(task.project_id) : null
   return (
     <div
-      className={`cursor-grab select-none rounded-xl border bg-zinc-900 p-3 active:cursor-grabbing ${
+      className={`cursor-grab select-none border bg-zinc-900 p-3 active:cursor-grabbing ${
         dragging ? 'border-indigo-400 shadow-2xl' : 'border-zinc-800 hover:border-zinc-700'
       }`}
     >

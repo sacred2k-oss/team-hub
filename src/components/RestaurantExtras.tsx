@@ -41,21 +41,21 @@ export default function RestaurantExtras({ restaurant }: { restaurant: Restauran
   }
 
   if (activity.missing) {
-    return <p className="mt-4 rounded-xl border border-zinc-800 p-3 text-xs text-zinc-500">Contact log & pitch templates appear here after the database upgrade (supabase/upgrade-1-features.sql).</p>
+    return <p className="mt-4 border border-zinc-800 p-3 text-xs text-zinc-500">Contact log & pitch templates appear here after the database upgrade (supabase/upgrade-1-features.sql).</p>
   }
 
   const tpl = templates.rows.find((x) => x.id === tplId)
   const subject = tpl?.title ? `${restaurant.name}: ${tpl.title}` : restaurant.name
 
   return (
-    <div className="mt-5 rounded-2xl border border-zinc-800 bg-zinc-950/40">
+    <div className="mt-5 border border-zinc-800 bg-zinc-950/40">
       <div className="flex border-b border-zinc-800 p-1">
         {(['log', 'pitch'] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={`flex-1 rounded-xl py-2 text-sm transition ${tab === t ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+            className={`flex-1 py-2 text-sm transition ${tab === t ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
           >
             {t === 'log' ? `📒 Contact log${history.length ? ` · ${history.length}` : ''}` : '📣 Pitch'}
           </button>
@@ -71,7 +71,7 @@ export default function RestaurantExtras({ restaurant }: { restaurant: Restauran
                 key={k.id}
                 type="button"
                 onClick={() => setKind(k.id)}
-                className={`flex-1 rounded-xl border px-2 py-2 text-xs transition ${kind === k.id ? 'border-indigo-400 bg-indigo-500/15 text-white' : 'border-zinc-800 text-zinc-400'}`}
+                className={`flex-1 border px-2 py-2 text-xs transition ${kind === k.id ? 'border-indigo-400 bg-indigo-500/15 text-white' : 'border-zinc-800 text-zinc-400'}`}
               >
                 {k.emoji} {k.label}
               </button>

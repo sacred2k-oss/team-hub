@@ -21,7 +21,7 @@ export default function OnboardingPanel({ restaurant, compact = false }: { resta
       <button
         type="button"
         onClick={() => ui.openOnboarding(restaurant)}
-        className="flex w-full items-center gap-3 rounded-2xl border border-dashed border-indigo-400/50 bg-indigo-500/5 p-3 text-left transition hover:bg-indigo-500/10"
+        className="flex w-full items-center gap-3 border border-dashed border-indigo-400/50 bg-indigo-500/5 p-3 text-left transition hover:bg-indigo-500/10"
       >
         <span className="text-2xl">🚀</span>
         <span className="flex-1">
@@ -35,7 +35,7 @@ export default function OnboardingPanel({ restaurant, compact = false }: { resta
 
   const shown = compact ? list.filter((t) => t.status !== 'done').slice(0, 4) : list
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-950/40 p-3">
+    <div className="border border-zinc-800 bg-zinc-950/40 p-3">
       <div className="mb-2 flex items-center justify-between gap-2 text-sm">
         <span className="font-medium">🚀 Onboarding</span>
         <span className="text-xs text-zinc-400">
@@ -59,7 +59,7 @@ export default function OnboardingPanel({ restaurant, compact = false }: { resta
       )}
       <ul className={`space-y-0.5 ${compact ? '' : 'max-h-64 overflow-y-auto'}`}>
         {shown.map((t) => (
-          <li key={t.id} className="flex items-center gap-2 rounded-lg px-1 py-1 text-sm hover:bg-zinc-800/40">
+          <li key={t.id} className="flex items-center gap-2 px-1 py-1 text-sm hover:bg-zinc-800/40">
             <input
               type="checkbox"
               className="h-4 w-4 shrink-0 accent-[#ff9900]"

@@ -172,7 +172,7 @@ function Column({
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id })
   return (
-    <section className={`flex shrink-0 snap-center flex-col rounded-2xl border border-zinc-800 bg-zinc-900/40 ${className}`}>
+    <section className={`flex shrink-0 snap-center flex-col border border-zinc-800 bg-zinc-900/40 ${className}`}>
       <header className="flex items-center justify-between gap-2 px-3 pb-2 pt-3">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-300">
           {column.dot && <span className={`h-2 w-2 rounded-full ${column.dot}`} />}

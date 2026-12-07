@@ -84,3 +84,9 @@ export const UsersIcon = ({ className = 'h-5 w-5' }: P) => (
 export const PlayIcon = ({ className = 'h-5 w-5' }: P) => (
   <svg {...base} className={className}><rect x="3" y="4" width="18" height="13" rx="1" /><path d="M10 8.5v5l4-2.5z" /><path d="M8 21h8M12 17v4" /></svg>
 )
+export const ReceiptIcon = ({ className = 'h-5 w-5' }: P) => (
+  <svg {...base} className={className}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" /><path d="M9 8h6M9 12h6M9 16h3" /></svg>
+)
+export const PadIcon = ({ className = 'h-5 w-5' }: P) => (
+  <svg {...base} className={className}><rect x="5" y="4" width="14" height="17" /><path d="M9 2v4M15 2v4M8 11h8M8 15h5" /></svg>
+)

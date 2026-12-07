@@ -80,7 +80,7 @@ export default function Agenda() {
                   e.preventDefault()
                   document.getElementById(`day-${d}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 }}
-                className={`flex w-11 flex-col items-center rounded-xl py-1.5 text-center transition hover:bg-zinc-800 ${d === today ? 'bg-indigo-500/15 ring-1 ring-indigo-400/50' : ''}`}
+                className={`flex w-11 flex-col items-center py-1.5 text-center transition hover:bg-zinc-800 ${d === today ? 'bg-indigo-500/15 ring-1 ring-indigo-400/50' : ''}`}
               >
                 <span className={`text-[10px] uppercase ${weekend ? 'text-zinc-600' : 'text-zinc-500'}`}>{date.toLocaleDateString('en-GB', { weekday: 'short' })}</span>
                 <span className="text-sm font-semibold">{dd}</span>
@@ -136,7 +136,7 @@ function Row({ item, today }: { item: Item; today: string }) {
       <div className="flex items-center gap-3 px-4 py-3">
         <button
           aria-label="Mark done"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-zinc-600 text-transparent transition hover:border-emerald-400 hover:text-emerald-400"
+          className="flex h-6 w-6 shrink-0 items-center justify-center border border-zinc-600 text-transparent transition hover:border-emerald-400 hover:text-emerald-400"
           onClick={() => {
             chime('click')
             void tasks.update(t.id, { status: 'done' })
@@ -170,14 +170,14 @@ function Row({ item, today }: { item: Item; today: string }) {
         <div className="truncate text-xs text-zinc-500">{r.next_step || 'Follow up'}{lateTag ? ` · was due ${item.date}` : ''}</div>
       </button>
       <div className="flex shrink-0 gap-1">
-        <button className="rounded-lg px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800" title="Move to tomorrow" onClick={() => snooze(1)}>
+        <button className="px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800" title="Move to tomorrow" onClick={() => snooze(1)}>
           +1d
         </button>
-        <button className="rounded-lg px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800" title="Move one week" onClick={() => snooze(7)}>
+        <button className="px-2 py-1 text-xs text-zinc-400 hover:bg-zinc-800" title="Move one week" onClick={() => snooze(7)}>
           +1w
         </button>
         <button
-          className="rounded-lg px-2 py-1 text-xs text-emerald-300 hover:bg-emerald-500/10"
+          className="px-2 py-1 text-xs text-emerald-300 hover:bg-emerald-500/10"
           title="Done: clear this follow-up and log it"
           onClick={() => {
             chime('click')

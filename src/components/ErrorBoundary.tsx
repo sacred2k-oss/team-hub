@@ -19,7 +19,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
         <div className="card w-full max-w-md">
           <h1 className="mb-2 text-lg font-semibold">Something went wrong</h1>
           <p className="mb-4 text-sm text-zinc-400">Your data is safe. Reloading the page usually fixes this.</p>
-          <pre className="mb-4 max-h-32 overflow-auto rounded-lg bg-zinc-950 p-2 text-xs text-red-300">{this.state.error.message}</pre>
+          <pre className="mb-4 max-h-32 overflow-auto bg-zinc-950 p-2 text-xs text-red-300">{this.state.error.message}</pre>
           <button className="btn-primary" onClick={() => window.location.reload()}>Reload</button>
         </div>
       </div>

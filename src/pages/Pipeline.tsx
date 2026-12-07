@@ -73,14 +73,14 @@ export default function Pipeline() {
 
       <div className="mb-5 flex gap-2">
         <input className="input py-2" placeholder="Search name, city, contact…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search restaurants" />
-        <div className="flex shrink-0 rounded-xl bg-zinc-900 p-1" role="tablist" aria-label="View">
+        <div className="flex shrink-0 bg-zinc-900 p-1" role="tablist" aria-label="View">
           {(['board', 'table'] as const).map((v) => (
             <button
               key={v}
               role="tab"
               aria-selected={view === v}
               onClick={() => setView(v)}
-              className={`rounded-lg px-3 py-1.5 text-sm capitalize ${view === v ? 'bg-zinc-700 text-white' : 'text-zinc-400'}`}
+              className={` px-3 py-1.5 text-sm capitalize ${view === v ? 'bg-zinc-700 text-white' : 'text-zinc-400'}`}
             >
               {v}
             </button>
@@ -137,7 +137,7 @@ function NextStep({ r, compact }: { r: Restaurant; compact?: boolean }) {
 function RestaurantCard({ r, dragging }: { r: Restaurant; dragging?: boolean }) {
   return (
     <div
-      className={`cursor-grab select-none space-y-2 rounded-xl border bg-zinc-900 p-3 active:cursor-grabbing ${
+      className={`cursor-grab select-none space-y-2 border bg-zinc-900 p-3 active:cursor-grabbing ${
         dragging ? 'border-indigo-400 shadow-2xl' : 'border-zinc-800 hover:border-zinc-700'
       }`}
     >
@@ -219,7 +219,7 @@ function RestaurantTable({
           <option value="monthly_price">Price</option>
         </select>
       </div>
-      <ul className="divide-y divide-zinc-800 overflow-hidden rounded-2xl border border-zinc-800 md:hidden">
+      <ul className="divide-y divide-zinc-800 overflow-hidden border border-zinc-800 md:hidden">
         {sorted.map((r) => {
           const s = stageInfo(r.stage)
           return (
@@ -241,7 +241,7 @@ function RestaurantTable({
       </ul>
 
       {/* Tablet / desktop: a real table */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-zinc-800 md:block">
+      <div className="hidden overflow-x-auto border border-zinc-800 md:block">
         <table className="w-full text-left text-sm">
           <thead className="bg-zinc-900/80 text-xs text-zinc-400">
             <tr>

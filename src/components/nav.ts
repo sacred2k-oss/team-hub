@@ -1,4 +1,4 @@
-import { PlayIcon, AgendaIcon, BrushIcon, CoinsIcon, FlameIcon, FolderIcon, HomeIcon, MegaphoneIcon, NoteIcon, StoreIcon, TasksIcon, UsersIcon } from './icons'
+import { PlayIcon, ReceiptIcon, PadIcon, AgendaIcon, BrushIcon, CoinsIcon, FlameIcon, FolderIcon, HomeIcon, MegaphoneIcon, NoteIcon, StoreIcon, TasksIcon, UsersIcon } from './icons'
 
 /**
  * Menu, grouped by what it's for:
@@ -10,10 +10,12 @@ export const NAV = [
   { to: '/', label: 'Base', short: 'Base', Icon: HomeIcon, end: true, group: 'Team' },
   { to: '/agenda', label: 'Agenda', short: 'Agenda', Icon: AgendaIcon, group: 'Team' },
   { to: '/tasks', label: 'All tasks', short: 'Tasks', Icon: TasksIcon, group: 'Team' },
+  { to: '/notes', label: 'Notes', short: 'Notes', Icon: PadIcon, group: 'Team' },
   { to: '/log', label: 'Activity', short: 'Activity', Icon: FlameIcon, group: 'Team' },
   { to: '/checkin', label: 'Weekly check-in', short: 'Check-in', Icon: NoteIcon, group: 'Team' },
   { to: '/clients', label: 'Clients', short: 'Clients', Icon: UsersIcon, group: 'Restaurant agency' },
   { to: '/pipeline', label: 'Pipeline', short: 'Pipeline', Icon: StoreIcon, group: 'Restaurant agency' },
+  { to: '/quote', label: 'Offers', short: 'Offers', Icon: ReceiptIcon, group: 'Restaurant agency' },
   { to: '/studio', label: 'Website studio', short: 'Studio', Icon: BrushIcon, group: 'Restaurant agency' },
   { to: '/kit', label: 'Pitch kit', short: 'Kit', Icon: MegaphoneIcon, group: 'Restaurant agency' },
   { to: '/money', label: 'Revenue', short: 'Revenue', Icon: CoinsIcon, group: 'Restaurant agency' },

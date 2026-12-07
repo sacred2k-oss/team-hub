@@ -60,7 +60,7 @@ export default function Projects() {
                 </div>
                 {p.description && <p className="mb-3 text-sm leading-relaxed text-zinc-400">{p.description}</p>}
                 {p.notes && (
-                  <p className="mb-3 line-clamp-3 whitespace-pre-line rounded-lg bg-zinc-950/60 p-2.5 text-xs leading-relaxed text-zinc-400">
+                  <p className="mb-3 line-clamp-3 whitespace-pre-line bg-zinc-950/60 p-2.5 text-xs leading-relaxed text-zinc-400">
                     {p.notes}
                   </p>
                 )}
@@ -150,13 +150,13 @@ function ProjectModal({ project, onClose }: { project: Partial<Project>; onClose
         </div>
         <div>
           <span className="label">Status</span>
-          <div className="grid grid-cols-4 gap-1 rounded-xl bg-zinc-950 p-1">
+          <div className="grid grid-cols-4 gap-1 bg-zinc-950 p-1">
             {PROJECT_STATUSES.map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setForm({ ...form, status: s.id })}
-                className={`rounded-lg py-2 text-sm transition ${form.status === s.id ? 'bg-zinc-800 text-white' : 'text-zinc-400'}`}
+                className={` py-2 text-sm transition ${form.status === s.id ? 'bg-zinc-800 text-white' : 'text-zinc-400'}`}
               >
                 {s.label}
               </button>

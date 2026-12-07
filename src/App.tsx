@@ -17,6 +17,8 @@ import Log from './pages/Log'
 import Studio from './pages/Studio'
 import Clients from './pages/Clients'
 import Pitch from './pages/Pitch'
+import Quote from './pages/Quote'
+import Notes from './pages/Notes'
 import Present from './pages/Present'
 import StudioPreview from './pages/StudioPreview'
 import { DataProvider } from './lib/data'
@@ -88,6 +90,8 @@ export default function App() {
         <Route path="studio" element={<Studio />} />
         <Route path="clients" element={<Clients />} />
         <Route path="pitch" element={<Pitch />} />
+        <Route path="quote" element={<Quote />} />
+        <Route path="notes" element={<Notes />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

@@ -30,10 +30,12 @@ const PAGE_NAMES: Record<string, string> = {
   '/log': 'Activity',
   '/checkin': 'Check-in',
   '/studio': 'Website studio',
+  '/quote': 'Offers',
+  '/notes': 'Notes',
 }
 export const pageName = (path: string) => PAGE_NAMES[path] ?? 'the cave'
 
-/** Live "who's at the campfire" using a private Supabase Realtime channel. */
+/** Live "who's online" using a private Supabase Realtime channel. */
 export function PresenceProvider({ children }: { children: ReactNode }) {
   const { me, members } = useAuth()
   const toast = useToast()

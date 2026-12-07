@@ -46,7 +46,7 @@ export default function Checkin() {
         })}
       </div>
 
-      <div className="mb-5 flex items-center justify-between gap-2 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-1.5">
+      <div className="mb-5 flex items-center justify-between gap-2 border border-zinc-800 bg-zinc-900/40 p-1.5">
         <button className="btn-ghost p-2" onClick={() => setWeek(addDays(week, -7))} aria-label="Previous week">
           <ChevronLeft />
         </button>
@@ -201,14 +201,14 @@ function TheirCheckin({
           {FIELDS.map((f) => (
             <div key={f.key}>
               <div className="label">{f.label}</div>
-              <p className={`whitespace-pre-wrap rounded-xl bg-zinc-950/60 px-3.5 py-2.5 text-sm leading-relaxed ${entry[f.key] ? 'text-zinc-200' : 'text-zinc-600'} ${f.key === 'blockers' && entry.blockers.trim() ? 'border border-amber-500/30' : ''}`}>
+              <p className={`whitespace-pre-wrap bg-zinc-950/60 px-3.5 py-2.5 text-sm leading-relaxed ${entry[f.key] ? 'text-zinc-200' : 'text-zinc-600'} ${f.key === 'blockers' && entry.blockers.trim() ? 'border border-amber-500/30' : ''}`}>
                 {entry[f.key] || '—'}
               </p>
             </div>
           ))}
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500">
+        <div className="border border-dashed border-zinc-800 p-6 text-center text-sm text-zinc-500">
           {member.display_name.split(' ')[0]} hasn't written this week's check-in yet.
           {latestWeek && (
             <button className="mt-2 block w-full text-indigo-300 hover:underline" onClick={() => onGoTo(latestWeek)}>

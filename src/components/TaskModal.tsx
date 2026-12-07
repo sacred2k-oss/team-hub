@@ -126,13 +126,13 @@ export default function TaskModal({ task, onClose }: { task: TaskDraft; onClose:
           </div>
           <div className="col-span-2">
             <span className="label">Status</span>
-            <div className="grid grid-cols-3 gap-1 rounded-xl bg-zinc-950 p-1">
+            <div className="grid grid-cols-3 gap-1 bg-zinc-950 p-1">
               {TASK_COLUMNS.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => set('status', c.id)}
-                  className={`rounded-lg py-2 text-sm transition ${form.status === c.id ? 'bg-zinc-800 text-white' : 'text-zinc-400'}`}
+                  className={` py-2 text-sm transition ${form.status === c.id ? 'bg-zinc-800 text-white' : 'text-zinc-400'}`}
                 >
                   {c.label}
                 </button>

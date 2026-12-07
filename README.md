@@ -134,14 +134,18 @@ It then opens full-screen like a normal app.
 
 ## How to use it
 
+Top bar: **◷ Focus** starts a 25-minute focus timer (hover for 50 min / break; key **F**). The time shows in the browser tab too.
+
 | Page | What it's for |
 |---|---|
-| **Base** | Jakarta + Berlin clocks and the hours you're both awake, paying restaurants, MRR, open/overdue tasks, the goal bar, and what's coming up this week. |
+| **Base** | The command center. Ticker with MRR (+/- vs last month), ARR, paying, forecast, pipeline, win rate, overdue and streak. **Today** panel: tasks due + restaurant follow-ups (tick tasks done, CALL, +2D snooze; switch Mine/Both and Today/7 days). MRR chart, pipeline by stage, **Needs attention** (leads without a next step, quiet for 2+ weeks, paying but not onboarded, tasks without an owner), **This week** scoreboard and **Copy weekly report** (a ready text to paste in WhatsApp). Plus clocks, goal and live activity. |
 | **Tasks** | Kanban board. Drag cards between To do / Doing / Done (on a phone: press and hold, then drag). Tap a card to edit. Filter by person or project. |
+| **Notes** | Shared notes that save by themselves and update live on both screens. Templates (call notes, weekly sync, idea), pin, search, to-dos with `- [ ]` (⌘↵ ticks a line). Needs upgrade-4 (Step 2e). |
 | **Projects** | One card per project. The progress bar = done tasks ÷ all tasks in that project. |
 | **Pipeline** | Every restaurant you talk to. Board view (drag between stages) or Table view (sort, quick stage change). Tap a restaurant for Call / Email / Map buttons. MRR = sum of the monthly price of all "Paying" restaurants. |
+| **Offers** | Make a price offer in 1 minute: pick a restaurant, package, extras, discount, “first month free”, VAT on/off. You see a real offer document (Angebot, German or English). **Print / PDF**, **Copy as text**, **WhatsApp**, **Email**. **Mark as sent** sets their monthly price, moves them to “Mockup sent” and adds a follow-up in 3 days. Also inside a restaurant: **Offer**. Packages and prices come from Client pitch. |
 | **Agenda** | The next 14 days: tasks and restaurant follow-ups per day, plus anything late. Tick tasks off, push follow-ups +1 day / +1 week, or mark them done. |
-| **Campfire log** | Live feed of everything you both do (new tasks, finished tasks, restaurants moving stages, calls, visits, check-ins). You can also post messages to each other there. |
+| **Activity** | Live feed of everything you both do (new tasks, finished tasks, restaurants moving stages, calls, visits, check-ins). You can also post messages to each other there. |
 | **Revenue** | MRR, ARR, forecast (pipeline weighted by stage), MRR-over-time chart, sales funnel, milestones and how fast you need to sign to hit the goal. |
 | **Pitch kit** | Your outreach messages (German + English). `{{restaurant}}`, `{{contact}}`, `{{city}}`, `{{price}}`, `{{me}}` fill in automatically. Inside a restaurant: **Pitch** → pick a template → Copy / Email / WhatsApp. |
 | **Website studio** | **Prompt builder:** fill in the blanks (restaurant, style, fonts, colors, sections, booking, language) → **Copy prompt** and paste it into Claude / Lovable / v0 to build the site. **Style gallery:** 7 example restaurant websites (fine dining, trattoria, modern, street food, Asian, café, German Gasthaus). Pick a restaurant to show it with their own name, then **Present** full-screen on your phone/tablet (arrows flip through styles). **Projects:** every site you build, with status, preview/live links and a “show in portfolio” switch. |

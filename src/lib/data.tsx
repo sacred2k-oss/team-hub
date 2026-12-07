@@ -19,7 +19,7 @@ function useAppData() {
   const sites = useTable<SiteProject>('site_projects', { optional: true })
   const settings = useTable<{ id: string; value: Record<string, unknown>; updated_at: string }>('app_settings', { optional: true })
 
-  /** Add a manual entry to the Campfire log (e.g. "Called the owner"). */
+  /** Add a manual entry to the activity log (e.g. "Called the owner"). */
   const log = useCallback(
     (kind: ActivityKind, title: string, extra: { detail?: string; restaurant_id?: string | null } = {}) =>
       activity.insert({ kind, title, detail: extra.detail ?? '', restaurant_id: extra.restaurant_id ?? null }),

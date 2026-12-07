@@ -95,9 +95,12 @@ export default function RestaurantModal({ restaurant, onClose }: { restaurant: R
       <form id="restaurant-form" onSubmit={save} className="space-y-4">
         {/* Quick actions for on-the-road use */}
         {!isNew && (
-          <div className="grid grid-cols-4 gap-2">
-            <a className="btn-primary" href={`#/present?r=${restaurant.id}`} onClick={onClose}>
+          <div className="grid grid-cols-5 gap-2">
+            <a className="btn-primary px-2" href={`#/present?r=${restaurant.id}`} onClick={onClose}>
               ▶ Present
+            </a>
+            <a className="btn-ghost border border-indigo-500/50 px-2 text-indigo-300" href={`#/quote?r=${restaurant.id}`} onClick={onClose}>
+              Offer
             </a>
             <a className={`btn-ghost border border-zinc-800 ${form.phone ? '' : 'pointer-events-none opacity-40'}`} href={form.phone ? `tel:${form.phone.replace(/\s/g, '')}` : undefined}>
               Call
@@ -119,7 +122,7 @@ export default function RestaurantModal({ restaurant, onClose }: { restaurant: R
                 key={s.id}
                 type="button"
                 onClick={() => setStage(s.id)}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-sm transition ${
+                className={`flex items-center justify-center gap-1.5 border px-2 py-2.5 text-sm transition ${
                   form.stage === s.id ? 'border-indigo-400 bg-indigo-500/15 text-white' : 'border-zinc-800 text-zinc-400'
                 }`}
               >
@@ -153,7 +156,7 @@ export default function RestaurantModal({ restaurant, onClose }: { restaurant: R
           </div>
         </div>
 
-        <div className="rounded-xl border border-zinc-800 p-3">
+        <div className="border border-zinc-800 p-3">
           <label className="label" htmlFor="r-next">Next step</label>
           <input id="r-next" className="input" placeholder="e.g. Show mockup to owner" value={form.next_step} onChange={(e) => set('next_step', e.target.value)} />
           <label className="label mt-3" htmlFor="r-next-date">Next step date</label>

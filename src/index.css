@@ -54,3 +54,13 @@
   .caret { animation: caret 1.1s steps(1) infinite; }
 }
 @keyframes caret { 50% { opacity: 0; } }
+
+/* Printing an offer: only the white offer paper is printed. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; }
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; padding: 0; box-shadow: none; }
+  .no-print { display: none !important; }
+}

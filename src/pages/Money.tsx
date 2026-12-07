@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useData } from '../lib/data'
 import { formatEUR } from '../lib/money'
-import { todayISO } from '../lib/dates'
 import { STAGES, STAGE_ODDS, type Restaurant } from '../lib/types'
 import { PageHeader } from '../components/ui'
 import { useUI } from '../lib/ui'
+import { mrrHistory, monthLabel } from '../lib/metrics'
 
 const MILESTONES = [
   { at: 79, label: 'First paying customer', emoji: '🔥' },
@@ -14,29 +14,6 @@ const MILESTONES = [
   { at: 5000, label: '€5k MRR', emoji: '🦇' },
   { at: 10000, label: '€10k MRR · the big cave', emoji: '🏰' },
 ]
-
-function monthKey(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-}
-function monthLabel(key: string) {
-  const [y, m] = key.split('-').map(Number)
-  return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'short' })
-}
-
-/** MRR at the end of each month, from paying restaurants' start dates. */
-function mrrHistory(paying: Restaurant[]) {
-  const today = new Date()
-  const starts = paying.map((r) => r.start_date ?? todayISO()).sort()
-  const first = starts[0] ? new Date(starts[0]) : today
-  const from = new Date(Math.min(first.getTime(), new Date(today.getFullYear(), today.getMonth() - 5, 1).getTime()))
-  const months: { key: string; mrr: number; count: number }[] = []
-  for (let d = new Date(from.getFullYear(), from.getMonth(), 1); d <= today; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
-    const end = monthKey(d) + '-31'
-    const live = paying.filter((r) => (r.start_date ?? todayISO()) <= end)
-    months.push({ key: monthKey(d), mrr: live.reduce((s, r) => s + Number(r.monthly_price), 0), count: live.length })
-  }
-  return months.slice(-12)
-}
 
 export default function Money() {
   const { restaurants, goals } = useData()
@@ -104,7 +81,7 @@ export default function Money() {
               const done = mrr >= m.at
               const pct = Math.min(100, (mrr / m.at) * 100)
               return (
-                <li key={m.at} className={`flex items-center gap-3 rounded-xl border px-3 py-2 ${done ? 'border-indigo-400/40 bg-indigo-500/10' : 'border-zinc-800'}`}>
+                <li key={m.at} className={`flex items-center gap-3 border px-3 py-2 ${done ? 'border-indigo-400/40 bg-indigo-500/10' : 'border-zinc-800'}`}>
                   <span className={`text-xl ${done ? '' : 'opacity-30 grayscale'}`}>{m.emoji}</span>
                   <div className="min-w-0 flex-1">
                     <div className={`text-sm ${done ? 'text-zinc-100' : 'text-zinc-400'}`}>{m.label}</div>
@@ -205,7 +182,7 @@ function MrrChart({ history, forecast }: { history: { key: string; mrr: number; 
           forecast
         </text>
       </svg>
-      <div className="pointer-events-none absolute left-2 top-0 rounded-lg bg-zinc-950/80 px-2.5 py-1.5 text-xs">
+      <div className="pointer-events-none absolute left-2 top-0 bg-zinc-950/80 px-2.5 py-1.5 text-xs">
         {h ? (
           <>
             <span className="text-zinc-400">{monthLabel(h.key)} {h.key.slice(0, 4)}: </span>
@@ -245,9 +222,9 @@ function Funnel({ rows }: { rows: Restaurant[] }) {
                 {conv !== null && <span className="ml-2 text-zinc-600">{conv}% from previous</span>}
               </span>
             </div>
-            <div className="h-6 overflow-hidden rounded-lg bg-zinc-800/60">
+            <div className="h-6 overflow-hidden bg-zinc-800/60">
               <div
-                className="h-full rounded-lg bg-gradient-to-r from-indigo-600 to-indigo-400 transition-all duration-700"
+                className="h-full bg-gradient-to-r from-indigo-600 to-indigo-400 transition-all duration-700"
                 style={{ width: `${Math.max(2, (reached[i] / top) * 100)}%`, opacity: 0.45 + (i / order.length) * 0.55 }}
               />
             </div>

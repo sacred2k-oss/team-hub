@@ -19,7 +19,7 @@ export default function ActivityList({ items, compact = false }: { items: Activi
         const r = a.restaurant_id ? restaurants.rows.find((x) => x.id === a.restaurant_id) : null
         const chat = a.kind === 'note' && !a.restaurant_id
         return (
-          <li key={a.id} className="group flex items-start gap-3 rounded-xl px-2 py-2 hover:bg-zinc-800/40">
+          <li key={a.id} className="group flex items-start gap-3 px-2 py-2 hover:bg-zinc-800/40">
             <span className="relative mt-0.5">
               <Avatar email={a.actor} size={compact ? 'sm' : 'md'} />
               <span className="absolute -bottom-1 -right-1.5 text-xs">{emoji}</span>

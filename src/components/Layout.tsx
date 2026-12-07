@@ -5,7 +5,9 @@ import { useData } from '../lib/data'
 import { pageName, usePresence } from '../lib/presence'
 import { useUI } from '../lib/ui'
 import { setPref, usePrefs } from '../lib/prefs'
-import { setAmbient } from '../lib/sound'
+import { chime, setAmbient } from '../lib/sound'
+import { finishFocus, mmss, startBreak, startFocus, stopFocus, toggleFocus, useFocus } from '../lib/focus'
+import { useToast } from '../lib/toast'
 import { formatTime, cityOf, isAwake } from '../lib/time'
 import { AGENCY_NAME } from '../config'
 import { KeyboardIcon, LogoutIcon, MoreIcon, MuteIcon, SearchIcon, SoundIcon } from './icons'
@@ -47,6 +49,7 @@ export default function Layout() {
       if (e.metaKey || e.ctrlKey || e.altKey || el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return
       if (document.querySelector('[role="dialog"]')) return
       if (e.key === 'p' || e.key === 'P') return navigate('/present')
+      if (e.key === 'f' || e.key === 'F') return toggleFocus()
       if (!/^[0-9]$/.test(e.key)) return
       const i = e.key === '0' ? 9 : Number(e.key) - 1
       if (NAV[i]) navigate(NAV[i].to)
@@ -97,6 +100,7 @@ export default function Layout() {
         >
           ▶<span className="hidden sm:inline">Present</span>
         </Link>
+        <FocusTimer />
         <Clocks />
         <PartnerStatus />
 
@@ -304,5 +308,52 @@ function PartnerStatus() {
       <span className="text-zinc-200">{partner.display_name.split(' ')[0]}</span>
       <span className={`hidden sm:inline ${o ? 'text-emerald-400' : 'text-zinc-600'}`}>{o ? `ONLINE · ${pageName(o.page)}` : 'AWAY'}</span>
     </button>
+  )
+}
+
+/** 25-minute focus timer in the top bar. Click to start / stop, or press F. */
+function FocusTimer() {
+  const f = useFocus()
+  const toast = useToast()
+  useEffect(() => {
+    if (f.mode === 'idle' || f.left > 0) return
+    const was = finishFocus()
+    chime('success')
+    toast(was === 'focus' ? '⏱ Focus done. Take a 5-minute break.' : 'Break over. Back to it.')
+    document.title = was === 'focus' ? '⏱ Focus done' : 'Break over'
+  }, [f.mode, f.left, toast])
+  useEffect(() => {
+    const base = document.title.replace(/^\[\d\d:\d\d\] /, '')
+    document.title = f.mode === 'idle' ? base : `[${mmss(f.left)}] ${base}`
+  }, [f.left, f.mode])
+
+  const pct = f.mode === 'idle' ? 0 : 100 - (f.left / (f.minutes * 60_000)) * 100
+  return (
+    <div className="group relative hidden items-stretch border-r border-zinc-800 sm:flex">
+      <button
+        onClick={toggleFocus}
+        title={f.mode === 'idle' ? 'Start a 25-minute focus session (F)' : 'Stop the timer (F)'}
+        className={`relative flex items-center gap-2 px-3 font-mono text-[11px] uppercase tracking-wider ${
+          f.mode === 'focus' ? 'text-indigo-300' : f.mode === 'break' ? 'text-emerald-300' : 'text-zinc-500 hover:text-zinc-200'
+        }`}
+      >
+        <span>{f.mode === 'idle' ? '◷' : f.mode === 'focus' ? '●' : '☕'}</span>
+        {f.mode === 'idle' ? <span className="hidden xl:inline">Focus</span> : <span className="text-[12px] text-zinc-100">{mmss(f.left)}</span>}
+        {f.sessionsToday > 0 && <span className="text-zinc-600">×{f.sessionsToday}</span>}
+        {f.mode !== 'idle' && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-zinc-900"><span className={`block h-full ${f.mode === 'focus' ? 'bg-indigo-500' : 'bg-emerald-500'}`} style={{ width: `${pct}%` }} /></span>}
+      </button>
+      <div className="absolute right-0 top-full z-40 hidden w-44 border border-zinc-700 bg-black group-hover:block">
+        {[
+          ['Focus 25 min', () => startFocus(25)],
+          ['Focus 50 min', () => startFocus(50)],
+          ['Break 5 min', () => startBreak(5)],
+          ['Stop', stopFocus],
+        ].map(([l, fn]) => (
+          <button key={l as string} onClick={fn as () => void} className="block w-full px-3 py-2 text-left font-mono text-[11px] uppercase text-zinc-300 hover:bg-indigo-500 hover:text-black">
+            {l as string}
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }

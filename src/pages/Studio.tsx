@@ -13,9 +13,9 @@ import ScaledFrame from '../components/ScaledFrame'
 import UpgradeHint from '../components/UpgradeHint'
 
 const TABS = [
-  { id: 'builder', label: '✨ Prompt builder' },
-  { id: 'styles', label: '🎨 Style gallery' },
-  { id: 'projects', label: '🗂️ Projects' },
+  { id: 'builder', label: 'Prompt builder' },
+  { id: 'styles', label: 'Style gallery' },
+  { id: 'projects', label: 'Projects' },
 ] as const
 type Tab = (typeof TABS)[number]['id']
 
@@ -30,12 +30,12 @@ export default function Studio() {
   return (
     <>
       <PageHeader title="Website studio" subtitle="Fill in the blanks, get the perfect prompt, show customers what they'll get." />
-      <div className="mb-5 flex gap-1 overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/50 p-1">
+      <div className="mb-5 flex gap-px overflow-x-auto border border-zinc-800 bg-zinc-800">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => go(t.id)}
-            className={`flex-1 whitespace-nowrap rounded-xl px-3 py-2 text-sm transition ${tab === t.id ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}
+            className={`flex-1 whitespace-nowrap px-3 py-2 font-mono text-[12px] uppercase tracking-wider transition ${tab === t.id ? 'bg-indigo-500 text-black' : 'bg-black text-zinc-400 hover:text-zinc-200'}`}
           >
             {t.label}
             {t.id === 'projects' && sites.rows.length > 0 && <span className="ml-1.5 text-xs text-zinc-500">{sites.rows.length}</span>}
@@ -93,7 +93,7 @@ function Gallery({ onUse }: { onUse: () => void }) {
                   <h2 className="font-display text-xl font-semibold">{s.name}</h2>
                   <p className="text-sm text-zinc-400">{s.short}</p>
                 </div>
-                <div className="flex shrink-0 overflow-hidden rounded-lg border border-zinc-800">
+                <div className="flex shrink-0 overflow-hidden border border-zinc-800">
                   {[s.colors.bg, s.colors.primary, s.colors.accent].map((c) => (
                     <span key={c} className="h-6 w-5" style={{ background: c }} />
                   ))}
@@ -136,7 +136,7 @@ function Projects({ onOpen }: { onOpen: (id: string) => void }) {
   const { sites, restaurants } = useData()
   const navigate = useNavigate()
 
-  if (sites.missing) return <UpgradeHint what="Saving website projects" />
+  if (sites.missing) return <UpgradeHint what="Saving website projects" file="upgrade-2-website-studio.sql" />
   if (sites.loading) return <Spinner />
 
   const list = [...sites.rows].sort((a, b) => b.updated_at.localeCompare(a.updated_at))
@@ -210,7 +210,7 @@ function ProjectCard({ p, restaurantName, onOpen }: { p: SiteProject; restaurant
         <UrlField label="Preview link (to show the customer)" value={p.preview_url} onSave={(v) => sites.update(p.id, { preview_url: v })} />
         <UrlField label="Live website" value={p.live_url} onSave={(v) => sites.update(p.id, { live_url: v })} />
 
-        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-zinc-800 px-3 py-2 text-sm">
+        <label className="flex cursor-pointer items-center justify-between gap-3 border border-zinc-800 px-3 py-2 text-sm">
           <span>
             ⭐ Show in our portfolio
             <span className="block text-[11px] text-zinc-500">Only finished sites you're proud of. Ask the owner first.</span>

@@ -145,9 +145,9 @@ export default function BriefBuilder({ projectId, onSaved }: { projectId: string
                 key={s.id}
                 type="button"
                 onClick={() => setB((x) => applyStyle(x, s.id))}
-                className={`rounded-xl border p-2.5 text-left transition ${b.styleId === s.id ? 'border-indigo-400 bg-indigo-500/10' : 'border-zinc-800 hover:border-zinc-600'}`}
+                className={` border p-2.5 text-left transition ${b.styleId === s.id ? 'border-indigo-400 bg-indigo-500/10' : 'border-zinc-800 hover:border-zinc-600'}`}
               >
-                <div className="mb-2 flex h-7 overflow-hidden rounded-md">
+                <div className="mb-2 flex h-7 overflow-hidden">
                   {[s.colors.bg, s.colors.surface, s.colors.primary, s.colors.accent, s.colors.text].map((c, i) => (
                     <span key={i} className="flex-1" style={{ background: c }} />
                   ))}
@@ -181,12 +181,12 @@ export default function BriefBuilder({ projectId, onSaved }: { projectId: string
             <span className="label">Colors</span>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {(Object.keys(b.colors) as (keyof Brief['colors'])[]).map((k) => (
-                <label key={k} className="flex flex-col items-center gap-1 rounded-xl border border-zinc-800 p-2 text-[11px] text-zinc-400">
+                <label key={k} className="flex flex-col items-center gap-1 border border-zinc-800 p-2 text-[11px] text-zinc-400">
                   <input
                     type="color"
                     value={b.colors[k]}
                     onChange={(e) => set('colors', { ...b.colors, [k]: e.target.value })}
-                    className="h-8 w-full cursor-pointer rounded-md border-0 bg-transparent"
+                    className="h-8 w-full cursor-pointer border-0 bg-transparent"
                   />
                   {k}
                 </label>
@@ -256,7 +256,7 @@ export default function BriefBuilder({ projectId, onSaved }: { projectId: string
                 key={t.id}
                 type="button"
                 onClick={() => set('target', t.id)}
-                className={`rounded-xl border p-3 text-left text-sm transition ${b.target === t.id ? 'border-indigo-400 bg-indigo-500/10' : 'border-zinc-800 hover:border-zinc-600'}`}
+                className={` border p-3 text-left text-sm transition ${b.target === t.id ? 'border-indigo-400 bg-indigo-500/10' : 'border-zinc-800 hover:border-zinc-600'}`}
               >
                 <div className="font-medium">{t.label}</div>
                 <div className="mt-1 text-[11px] leading-snug text-zinc-500">{t.hint}</div>
@@ -284,7 +284,7 @@ export default function BriefBuilder({ projectId, onSaved }: { projectId: string
         <div className="card p-0">
           <div className="flex items-center gap-1 border-b border-zinc-800 p-1.5">
             {(['preview', 'prompt'] as const).map((v) => (
-              <button key={v} onClick={() => setView(v)} className={`flex-1 rounded-xl py-2 text-sm ${view === v ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}>
+              <button key={v} onClick={() => setView(v)} className={`flex-1 py-2 text-sm ${view === v ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200'}`}>
                 {v === 'preview' ? '👀 Look' : `✨ Prompt · ${prompt.length.toLocaleString()} chars`}
               </button>
             ))}
@@ -360,7 +360,7 @@ function Chips({ options, value, onPick }: { options: { id: string; label: strin
           key={o.id}
           type="button"
           onClick={() => onPick(o.id)}
-          className={`rounded-xl border px-3 py-1.5 text-sm transition ${value.includes(o.id) ? 'border-indigo-400 bg-indigo-500/15 text-white' : 'border-zinc-800 text-zinc-400 hover:border-zinc-600'}`}
+          className={` border px-3 py-1.5 text-sm transition ${value.includes(o.id) ? 'border-indigo-400 bg-indigo-500/15 text-white' : 'border-zinc-800 text-zinc-400 hover:border-zinc-600'}`}
         >
           {o.label}
         </button>
@@ -370,7 +370,7 @@ function Chips({ options, value, onPick }: { options: { id: string; label: strin
 }
 function Check({ on, toggle, label, hint }: { on: boolean; toggle: () => void; label: string; hint?: string }) {
   return (
-    <button type="button" onClick={toggle} className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 text-left text-sm transition ${on ? 'border-indigo-400/60 bg-indigo-500/10' : 'border-zinc-800 hover:border-zinc-700'}`}>
+    <button type="button" onClick={toggle} className={`flex items-start gap-2.5 border px-3 py-2 text-left text-sm transition ${on ? 'border-indigo-400/60 bg-indigo-500/10' : 'border-zinc-800 hover:border-zinc-700'}`}>
       <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] ${on ? 'border-indigo-400 bg-indigo-500 text-zinc-950' : 'border-zinc-600'}`}>{on ? '✓' : ''}</span>
       <span>
         <span className={on ? 'text-zinc-100' : 'text-zinc-300'}>{label}</span>
